@@ -4,8 +4,44 @@
 export type EstadoHito = "hecho" | "listo-no-subido" | "bloqueado" | "pendiente";
 
 export const BITACORA = {
-  actualizado: "2026-11-09",
+  actualizado: "2026-12-02",
   hitos: [
+    {
+      id: "conciliaciones-bancarias-abr-sep",
+      fecha: "2026-12-01",
+      area: "Conciliaciones",
+      titulo: "Conciliaciones bancarias de abril a septiembre en 5 cuentas, cerradas con diferencia 0",
+      estado: "hecho" as EstadoHito,
+      detalle:
+        "Bancolombia 0590 (2.301 movimientos), Banco de Bogotá 7904 (3.086), Davivienda 7050 (418) y 7043 (300) cargados fila por fila, y Banco de Bogotá 0012 (236.426 filas del extracto) agrupado por día y cuenta en 822 movimientos. Cada mes se cerró en la pantalla de Alegra con diferencia 0. Para poder cerrar, las cuentas pasaron a 2 decimales y se crearon 4 ajustes de aproximación del saldo inicial (0590 ingreso 0,21; 7904 egreso 0,50; 7050 egreso 0,21; 7043 egreso 0,20). Quedan pendientes la Fiducia 0455 y la tarjeta Davivienda 7999. La contadora debe validar las cuentas asignadas por criterio donde el libro no traía cuenta (nómina 25050501, proveedores 22050501, PILA 23700511, ICA 24120501, entre otras).",
+    },
+    {
+      id: "notas-por-hoja-portal",
+      fecha: "2026-12-02",
+      area: "Comprobantes",
+      titulo: "Portal: pestaña «Publicar nota en Alegra» en Comprobantes",
+      estado: "listo-no-subido" as EstadoHito,
+      detalle:
+        "El portal ya puede publicar en Alegra una hoja de ajuste (saldos iniciales, nota de ajuste, nota final): revisa que cada comprobante cuadre y que las cuentas existan, parte cada comprobante en trozos cuadrados de ~150 líneas, asigna el tercero con la lista de contactos sincronizada de Alegra y publica un comprobante por llamada, con marca, auditoría y opción de anular. Los trozos coinciden con los de los scripts en las tres notas de 2025. Probado contra Alegra con comprobantes de prueba (anulados). Falta desplegarlo; usa las mismas credenciales de Alegra en Vercel.",
+    },
+    {
+      id: "reclasificar-facturas-portal",
+      fecha: "2026-12-02",
+      area: "Comprobantes",
+      titulo: "Portal: pestaña «Reclasificar facturas» en Comprobantes (proceso mensual)",
+      estado: "listo-no-subido" as EstadoHito,
+      detalle:
+        "Para cada mes nuevo: se importa el libro por factura, el portal lee cada factura sincronizada en Alegra y arma el comprobante que revierte el asiento automático (ingreso genérico, INC, IVA, Clientes) y pone el del libro; se publica un día a la vez con verificación y solo anula lo que creó el propio portal. Los comprobantes que arma el portal son idénticos a los que publicó el script en una muestra de 30 facturas de abril a septiembre. Hasta el 17-sep-2026 ya se hizo con scripts y el portal no lo repite; los diarios R/D viejos no se tocan. Falta desplegarlo.",
+    },
+    {
+      id: "enviar-a-alegra-portal",
+      fecha: "2026-12-02",
+      area: "Conciliaciones",
+      titulo: "Portal: pestaña «Enviar a Alegra» en Conciliación bancaria",
+      estado: "listo-no-subido" as EstadoHito,
+      detalle:
+        "El portal ya puede repetir este proceso: toma un extracto importado con su cuenta contable asignada, revisa el mes (saldos, cuentas, fechas, redondeo), crea los pagos en Alegra de a pocos y deja el borrador de la conciliación. Solo con permiso de edición en Contable, con confirmación y registro de auditoría; nunca borra, solo anula lo creado por el propio portal. Código listo y probado contra Alegra en la cuenta de pruebas; falta desplegarlo y poner ALEGRA_EMAIL y ALEGRA_TOKEN en Vercel.",
+    },
     {
       id: "catalogo-alegra",
       fecha: "2026-10-27",
@@ -123,6 +159,10 @@ export const BITACORA = {
     "El archivo del OneDrive manda: Alegra se actualiza desde él cada martes a las 5:00 p. m.",
     "Las 7 ediciones rotativas sin precio quedan inactivas (el equipo de Azahar dirá si vuelven).",
     "Método para evitar reprocesos: Consuelo aprueba cada frente en vista previa antes de publicar en Alegra.",
+    "Conciliación bancaria: un mes a la vez, porque Alegra guarda un solo borrador por cuenta; los pagos se crean de uno en uno, nunca dos cargas a la vez.",
+    "Cuentas con 0 decimales y saldo inicial con centavos: se pasan a 2 decimales y el redondeo se compensa con un movimiento de aproximación en abril (la pantalla de Alegra usa el saldo redondeado y el servidor el exacto; no se pueden hacer coincidir de otra forma).",
+    "Banco de Bogotá 0012: se carga agrupada por día, tipo y cuenta (822 movimientos en vez de 236.426 filas); pendiente de visto bueno de la contadora.",
+    "Los movimientos bancarios se registran por cuenta contable, sin aplicarlos a facturas; el tercero solo si el NIT existe como contacto en Alegra.",
   ],
   pendientes: [
     { responsable: "Equipo Azahar", tarea: "Reporte de ventas del POS con IVA 5% y 19%, ICO y propinas.", bloquea: "Ventas de tiendas con el modelo definitivo" },
@@ -147,6 +187,7 @@ export const BITACORA = {
     { archivo: "04_SCRIPTS_MIGRACION/sincronizar_onedrive_a_alegra.py", uso: "Sincronización semanal archivo → Alegra (--plan para simular)." },
     { archivo: "04_SCRIPTS_MIGRACION/actualizar_archivo_catalogo_semanal.py", uso: "Versión anterior (Alegra → archivo). Sin uso." },
     { archivo: "04_SCRIPTS_MIGRACION/exportar_datos_portal_contable.py", uso: "Regenera los datos de este módulo a partir de los archivos del proyecto." },
+    { archivo: "04_SCRIPTS_MIGRACION/conciliacion_banco_libro.py", uso: "Crea en Alegra los pagos de un mes de Bogotá 0012/7904 o Davivienda 7043/7050 desde el libro de conciliación (--agrupar, --publicar, --hilos 1). Reanudable. El portal ya hace lo mismo desde «Enviar a Alegra»." },
   ],
   archivos: [
     { archivo: "Conciliacion_Bancolombia_0590_Abr-Sep2026.xlsx", descripcion: "Conciliación mensual, cuentas PUC por mes, unificado 53051501+42100501 y detalle de cobros 13050501." },
@@ -157,7 +198,11 @@ export const BITACORA = {
     { archivo: "05_DATOS_INTERMEDIOS/_terceros_siigo2025_consuelo.json", descripcion: "Datos de terceros del balance 2025 (contiene datos personales: no compartir)." },
   ],
   limitaciones: [
-    "El portal muestra instantáneas de los resultados; no se conecta aún a Alegra en vivo.",
+    "El portal muestra instantáneas de los resultados. Solo la pestaña «Enviar a Alegra» habla con Alegra en vivo (con credenciales en Vercel y permiso de edición).",
+    "«Enviar a Alegra» no puede ver pagos cargados antes por otros medios: si un mes ya se cargó con scripts, no debe cargarse de nuevo.",
+    "Reclasificar facturas supone que el asiento automático de Alegra sigue usando las cuentas 9164 (ingreso genérico), 8436 (INC), 10081 (IVA) y 9621 (Clientes); si Alegra o los ítems cambian, hay que revisarlas antes de publicar.",
+    "Un comprobante contable tarda 2–6 s en crearse en Alegra: «Publicar nota en Alegra» publica uno por vez y una nota de miles de líneas toma de 15 a 40 minutos.",
+    "Alegra crea unos 0,4 pagos por segundo y falla si se envían varios a la vez: un mes de miles de filas toma horas; por eso existe la opción de agrupar.",
     "Alegra respondió error 502 al crear contactos del 20-oct al 9-nov-2026 (resuelto el 9-nov).",
     "El cruce de cobros 13050501 con facturas es por valor y fecha: sin número de factura ni cliente en el dataset de ventas.",
     "La tarea de los martes depende de que el computador esté encendido y con OneDrive abierto.",

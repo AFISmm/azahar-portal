@@ -7,7 +7,7 @@ import { formatCOP } from "../../lib/format";
 
 export { AccesoDenegado, Cargando, ErrorCaja, useCarga } from "../trazabilidad/comunes";
 
-/** 'ver' consulta todo el módulo; el módulo es de consulta y cargue local, no escribe en Alegra. */
+/** 'ver' consulta todo el módulo. Solo 'editar' puede importar, conciliar y enviar a Alegra (pestaña «Enviar a Alegra»). */
 export function usePermisoContable() {
   const acceso = useAcceso();
   return { tieneAcceso: acceso.ver("contable") };

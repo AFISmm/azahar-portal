@@ -340,6 +340,185 @@ const CUENTAS_DEMO: CuentaBusqueda[] = [
   { codigo: "53051501", nombre: "Financieros - Comisiones", tipo: "expense" },
 ];
 
+// ----------------------------------------------------------------------------
+// Envío de la conciliación a Alegra (ver api/_lib/contableAlegra.ts). Escribe en Alegra: solo con permiso 'editar'.
+// ----------------------------------------------------------------------------
+
+export interface CuentaBancariaAlegra {
+  id: string;
+  nombre: string;
+  numero: string | null;
+  tipo: string;
+  saldoInicial: number;
+  fechaSaldoInicial: string;
+  decimales: string;
+}
+
+export interface AlertaEnvio {
+  nivel: "roja" | "amarilla";
+  codigo: string;
+  mensaje: string;
+}
+
+export interface PlanEnvio {
+  resumen: {
+    movimientos: number;
+    aEnviar: number;
+    yaCreados: number;
+    entradas: number;
+    salidas: number;
+    saldoInicial: number | null;
+    saldoFinal: number | null;
+    cuenta: { id: string; nombre: string; decimales: string; saldoInicial: number };
+    estado: EstadoMesAlegra | null;
+    conciliacionId: string | null;
+  };
+  ajusteRedondeo: { guardado: number; diferencia: number; tipo: "in" | "out" | null; monto: number } | null;
+  alertas: AlertaEnvio[];
+  bloqueado: boolean;
+}
+
+export type EstadoMesAlegra = "abierta" | "cargada" | "borrador" | "cerrada";
+
+export interface MesEnviado {
+  fuente: string;
+  mes: string;
+  cuenta: string;
+  agrupar: boolean;
+  estado: EstadoMesAlegra;
+  conciliacionId: string | null;
+  saldoBancario: number | null;
+  creados: number;
+  actualizado: string;
+}
+
+export interface ResultadoLote {
+  total: number;
+  creados: number;
+  pendientes: number;
+  sinTercero: number;
+  errores: { clave: string; mensaje: string }[];
+  espera: boolean;
+  completo: boolean;
+}
+
+export interface DestinoEnvio {
+  fuente: string;
+  mes: string; // yyyy-mm
+  cuenta: string; // id de la cuenta bancaria en Alegra
+}
+
+const soloEditores = () => Promise.reject(new ContableError(0, "El envío a Alegra necesita el backend activo (no está disponible en modo demo)."));
+
+export const alegraApi = {
+  cuentasBancarias: () => (IS_DEMO_MODE ? soloEditores() : llamar<{ cuentas: CuentaBancariaAlegra[] }>("alegra-cuentas-bancarias").then((d) => d.cuentas)),
+  plan: (d: DestinoEnvio, agrupar: boolean) =>
+    IS_DEMO_MODE ? soloEditores() : llamar<PlanEnvio>("alegra-plan", { fuente: d.fuente, mes: d.mes, cuenta: d.cuenta, agrupar: agrupar ? "1" : "0" }),
+  estado: (fuente?: string) => (IS_DEMO_MODE ? Promise.resolve([] as MesEnviado[]) : llamar<{ meses: MesEnviado[] }>("alegra-estado", fuente ? { fuente } : {}).then((d) => d.meses)),
+  borradorEstado: (fuente: string, mes: string) =>
+    IS_DEMO_MODE ? soloEditores() : llamar<{ conciliacionId: string; estadoAlegra: string | null; fecha: string | null }>("alegra-borrador-estado", { fuente, mes }),
+  crearPagos: (d: DestinoEnvio, agrupar: boolean, max = 3) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<ResultadoLote>("alegra-crear-pagos", { ...d, agrupar, max, confirmo: true }),
+  ajusteRedondeo: (d: DestinoEnvio) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ ajuste: { tipo: "in" | "out"; monto: number; pagoId: string } | null; saldoInicialEnAlegra: number }>("alegra-ajuste-redondeo", { ...d, confirmo: true }),
+  crearBorrador: (d: DestinoEnvio, saldoBancario: number, reemplazar: boolean) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ conciliacionId: string; pagos: number }>("alegra-borrador", { ...d, saldoBancario, reemplazar, confirmo: true }),
+  anularPagos: (fuente: string, mes: string) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("alegra-anular-pagos", { fuente, mes, confirmo: true }),
+  marcarCierre: (fuente: string, mes: string, cerrado: boolean) => (IS_DEMO_MODE ? soloEditores() : enviar<object>("alegra-marcar-cierre", { fuente, mes, cerrado })),
+};
+
+// ----------------------------------------------------------------------------
+// Publicar notas contables por hoja en Alegra (ver api/_lib/contableNotas.ts). Escribe en Alegra: solo con permiso 'editar'.
+// ----------------------------------------------------------------------------
+
+export interface ResumenNota {
+  lineas: number;
+  comprobantes: number;
+  debitos: number;
+  creditos: number;
+  nitDistintos: number;
+  nitSinContacto: number;
+  trozos: number;
+  trozosCreados: number;
+  fechaSugerida: string | null;
+  lineasPorTrozo: number;
+  carga: { fecha: string; marca: string; lineas: number } | null;
+}
+
+export interface PlanNota {
+  hoja: { id: string; nombre: string };
+  resumen: ResumenNota;
+  comprobantes: { numero: string; lineas: number; debitos: number; creditos: number; cuadra: boolean; trozos: number }[];
+  alertas: AlertaEnvio[];
+  bloqueado: boolean;
+}
+
+export interface ResultadoNota {
+  completo: boolean;
+  creados: number;
+  total: number;
+  comprobante?: string;
+  parte?: number;
+  de?: number;
+  sinTercero?: number;
+  errores: { clave: string; mensaje: string }[];
+  espera?: boolean;
+}
+
+export interface ParametrosNota {
+  lote: string;
+  fecha: string;
+  marca: string;
+  lineas: number;
+}
+
+export const notasApi = {
+  plan: (lote: string, lineas: number) => (IS_DEMO_MODE ? soloEditores() : llamar<PlanNota>("notas-plan", { lote, lineas: String(lineas) })),
+  contactosEstado: () => (IS_DEMO_MODE ? Promise.resolve({ sincronizados: 0, ultima: null as string | null }) : llamar<{ sincronizados: number; ultima: string | null }>("alegra-contactos-estado")),
+  sincronizarContactos: (inicio: number) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ siguiente: number; leidos: number; fin: boolean; sincronizados: number }>("alegra-contactos-sincronizar", { inicio }),
+  publicar: (p: ParametrosNota) => (IS_DEMO_MODE ? soloEditores() : enviar<ResultadoNota>("notas-publicar", { ...p, confirmo: true })),
+  anular: (lote: string) => (IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("notas-anular", { lote, confirmo: true })),
+};
+
+// ----------------------------------------------------------------------------
+// Reclasificar facturas de venta sincronizadas, mes a mes (ver api/_lib/contableReclasif.ts). Escribe en Alegra: solo 'editar'.
+// ----------------------------------------------------------------------------
+
+export interface DiaReclasif {
+  dia: string;
+  facturas: number;
+  preparadas: number;
+  publicadas: number;
+  yaConScripts: boolean;
+}
+
+export interface EstadoReclasif {
+  dia: string;
+  facturas: number;
+  porEstado: Record<string, number>;
+  preparadas: number;
+  completo: boolean;
+  totales: { total: number; base: number; inc: number; iva: number };
+  problemas: { doc: string; mensaje: string }[];
+  alertas: AlertaEnvio[];
+  bloqueado: boolean;
+}
+
+export const reclasifApi = {
+  dias: (lote: string) => (IS_DEMO_MODE ? soloEditores() : llamar<{ corte: string; dias: DiaReclasif[] }>("reclasif-dias", { lote })),
+  estado: (lote: string, dia: string) => (IS_DEMO_MODE ? soloEditores() : llamar<EstadoReclasif>("reclasif-estado", { lote, dia })),
+  preparar: (lote: string, dia: string, reintentar = false) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ preparadas: number; total: number; fin: boolean }>("reclasif-preparar", { lote, dia, reintentar, max: 6 }),
+  publicar: (lote: string, dia: string) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ completo: boolean; creadas: number; total: number; enCurso?: number; errores: { clave: string; mensaje: string }[]; espera?: boolean }>("reclasif-publicar", { lote, dia, confirmo: true }),
+  verificar: (lote: string, dia: string) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ verificados: number; pendientes: number; malos: { doc: string; mensaje: string }[] }>("reclasif-verificar", { lote, dia }),
+  anular: (lote: string, dia: string) =>
+    IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("reclasif-anular", { lote, dia, confirmo: true }),
+};
+
 export const contableApi = {
   ...contableApiBase,
   importaciones: (destino?: Destino) =>

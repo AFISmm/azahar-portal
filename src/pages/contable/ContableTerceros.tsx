@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { contableApi } from "../../lib/contableApi";
@@ -16,8 +17,9 @@ export default function ContableTerceros() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Terceros"
-        description="Estado de los terceros del balance 2025 y de los comprobantes de enero a marzo. Aquí solo hay conteos: no se muestran NIT, correos ni teléfonos."
-      />
+        description="Estado de los terceros del balance 2025 y de los comprobantes de enero a marzo. Aquí solo hay conteos: no se muestran NIT, correos ni teléfonos.">
+        <BotonGuia id="terceros" />
+      </PageHeader>
       <AvisoDemo />
       <ImportadosCard destino="tercero" titulo="Terceros importados" />
       {cargando && <Cargando />}

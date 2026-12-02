@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
@@ -14,8 +15,9 @@ export default function ContableInicio() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Tablero contable"
-        description="Estado del trabajo contable en Alegra. Personalízalo con los widgets que necesites; los que tienen fechas respetan el filtro de arriba."
-      />
+        description="Estado del trabajo contable en Alegra. Personalízalo con los widgets que necesites; los que tienen fechas respetan el filtro de arriba.">
+        <BotonGuia id="tablero" />
+      </PageHeader>
       <AvisoDemo />
       <Link
         to="/contable/guia"
@@ -28,7 +30,9 @@ export default function ContableInicio() {
         </span>
         <span className="shrink-0 text-xs font-semibold text-brand-800">Abrir la guía →</span>
       </Link>
-      <TableroWidgets config={CONFIG_CONTABLE} />
+      <div data-tour="tablero">
+        <TableroWidgets config={CONFIG_CONTABLE} />
+      </div>
     </div>
   );
 }

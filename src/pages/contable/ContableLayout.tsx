@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { CalendarRange, X } from "lucide-react";
 import { Input } from "../../components/ui";
+import { GuiaVivoProvider } from "../../components/GuiaVivo";
+import { GUIAS_VIVO } from "./guiasVivo";
 import {
   ContextoFechas,
   FECHA_INICIO_HISTORIA,
@@ -26,7 +28,7 @@ export default function ContableLayout() {
 
   return (
     <ContextoFechas.Provider value={filtro}>
-      <div className="mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 shadow-card">
+      <div data-tour="filtro-fechas" className="mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 shadow-card">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex items-center gap-2 pb-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
             <CalendarRange className="h-4 w-4 text-accent-500" strokeWidth={1.75} />
@@ -66,7 +68,9 @@ export default function ContableLayout() {
           </p>
         )}
       </div>
-      <Outlet />
+      <GuiaVivoProvider guias={GUIAS_VIVO}>
+        <Outlet />
+      </GuiaVivoProvider>
     </ContextoFechas.Provider>
   );
 }

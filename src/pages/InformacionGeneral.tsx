@@ -7,6 +7,7 @@ import { formatCOP, formatDate } from "../lib/format";
 import { calendarioFiscal, indicadoresEconomicos } from "../lib/mockGestion";
 import { useLanguage } from "../context/LanguageContext";
 import type { ClaveTraduccion } from "../i18n/translations";
+import { ResumenInformacionGeneral } from "./InformacionGeneralResumen";
 
 const GRAMOS_POR_LIBRA = 453.6;
 
@@ -30,6 +31,8 @@ export default function InformacionGeneral() {
         title={t("informacionGeneral.titulo")}
         description={t("informacionGeneral.descripcion")}
       />
+
+      <ResumenInformacionGeneral onIr={setTab} />
 
       <div className="mb-5 flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)]">
         {TABS.map((tabValue) => (

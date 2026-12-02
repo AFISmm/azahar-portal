@@ -222,6 +222,7 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
                 <NavLink key={to} to={to} end={to === "/contable"} className={({ isActive }) => itemClase(isActive)}>
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   {label}
+                  {IS_DEMO_MODE && <span className="ml-auto rounded bg-accent-500 px-1.5 py-px text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>}
                 </NavLink>
               ))}
             </div>

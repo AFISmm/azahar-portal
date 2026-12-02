@@ -8,7 +8,7 @@ import { contableApi, type FilasLote, type LoteImportado } from "../../lib/conta
 import { DESTINO_NOMBRE, type Destino } from "../../lib/contableDestinos";
 import { useFiltroFechas } from "../../lib/contableFechas";
 import { formatDateTime } from "../../lib/format";
-import { Cargando, ErrorCaja, TD, TH, Tabla } from "./comunes";
+import { AvisoDemo, Cargando, ErrorCaja, TD, TH, Tabla } from "./comunes";
 
 /** Filas de un lote importado (50 por página, con búsqueda y, si el lote tiene fecha, el filtro de fechas del módulo). */
 function FilasDelLote({ lote }: { lote: LoteImportado }) {
@@ -149,6 +149,7 @@ export function ImportadosCard({ destino, titulo }: { destino: Destino | Destino
         </Link>
       }
     >
+      <AvisoDemo />
       {error && <ErrorCaja mensaje={error} />}
       {!lotes && !error && <Cargando />}
       {lotes && lotes.length === 0 && (

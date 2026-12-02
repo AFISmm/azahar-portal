@@ -4,7 +4,7 @@ import { Card } from "../../components/Card";
 import { Button, Input, Select } from "../../components/ui";
 import { useAcceso } from "../../auth/acceso";
 import { ContableError, contableApi, notasApi, type LoteImportado, type PlanNota } from "../../lib/contableApi";
-import { ErrorCaja, TD, TD_NUM, TH, Tabla, num, pesos2 } from "./comunes";
+import { AvisoDemoSimulado, ErrorCaja, TD, TD_NUM, TH, Tabla, num, pesos2 } from "./comunes";
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const mensajeDe = (e: unknown, defecto: string) => (e instanceof Error ? e.message : defecto);
@@ -191,6 +191,7 @@ export function PublicarNota() {
 
   return (
     <div className="space-y-4">
+      <AvisoDemoSimulado />
       <Card title="Publicar una nota contable en Alegra">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Publica en Alegra una hoja importada como «Comprobantes contables» (por ejemplo una nota de ajuste). Cada comprobante de la hoja se parte en trozos que cuadran y se publica

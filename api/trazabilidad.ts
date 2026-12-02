@@ -27,6 +27,9 @@ import { POS_GET, POS_POST } from "./_lib/pos.js";
 import { TIENDAS_GET, TIENDAS_POST } from "./_lib/tiendas.js";
 import { CONTABLE_GET } from "./_lib/contable.js";
 import { IMPORTAR_GET, IMPORTAR_POST } from "./_lib/contableImportar.js";
+import { ALEGRA_GET, ALEGRA_POST } from "./_lib/contableAlegra.js";
+import { NOTAS_GET, NOTAS_POST } from "./_lib/contableNotas.js";
+import { RECLASIF_GET, RECLASIF_POST } from "./_lib/contableReclasif.js";
 
 type Fila = Record<string, unknown>;
 type Body = Record<string, unknown>;
@@ -531,6 +534,9 @@ const GET_RUTAS: Record<string, Ruta> = {
   ...TIENDAS_GET,
   ...CONTABLE_GET,
   ...IMPORTAR_GET,
+  ...ALEGRA_GET,
+  ...NOTAS_GET,
+  ...RECLASIF_GET,
 };
 
 const POST_RUTAS: Record<string, Ruta> = {
@@ -544,6 +550,9 @@ const POST_RUTAS: Record<string, Ruta> = {
   ...POS_POST,
   ...TIENDAS_POST,
   ...IMPORTAR_POST,
+  ...ALEGRA_POST,
+  ...NOTAS_POST,
+  ...RECLASIF_POST,
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

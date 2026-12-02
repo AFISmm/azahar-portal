@@ -210,12 +210,15 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/** Movimientos de un extracto (el del proyecto o uno importado) con la cuenta y el tercero ya asignados. */
-const movimientos: Ruta = async (req, res) => {
-  await requireModulo(req, "contable", "ver");
+export interface MovimientoLeido {
+  clave: string; mes: string; fecha: string | null; descripcion: string; debito: number; credito: number; saldo: number | null;
+  cuentaSugerida: string; cuentaSugeridaNombre: string | null; nitSugerido: string | null; terceroSugerido: string | null;
+  cuenta: string | null; cuentaNombre: string | null; terceroNit: string | null; terceroNombre: string | null; conciliado: boolean;
+}
+
+/** Movimientos de un extracto (el del proyecto o uno importado) con la cuenta y el tercero ya asignados. Los usa también el envío a Alegra. */
+export async function leerMovimientos(fuente: string, mes: string): Promise<MovimientoLeido[]> {
   await asegurarTablas();
-  const fuente = texto(param(req, "fuente"), 80);
-  const mes = texto(param(req, "mes"), 20); // "Abril 2026" o "2026-04"
   let filas: { clave: string; mes: string; fecha: string | null; descripcion: string; debito: number; credito: number; saldo: number | null; cuentaSugerida: string; cuentaSugeridaNombre: string | null; nitSugerido: string | null; terceroSugerido: string | null }[];
   if (fuente === FUENTE_BANCOLOMBIA) {
     filas = (await datosContables("movimientos")).filter((m) => !mes || m.mes === mes || (m.fecha ?? "").startsWith(mes)).map((m) => ({
@@ -238,7 +241,7 @@ const movimientos: Ruta = async (req, res) => {
           descripcion: (m.descripcion ? f[m.descripcion] : "") ?? "",
           debito: m.debito ? num(f[m.debito]) : 0,
           credito: m.credito ? num(f[m.credito]) : 0,
-          saldo: m.saldo && f[m.saldo] !== undefined ? num(f[m.saldo]) : null,
+          saldo: m.saldo && f[m.saldo] !== undefined && String(f[m.saldo]).trim() !== "" ? num(f[m.saldo]) : null,
           cuentaSugerida: (m.cuenta ? f[m.cuenta] : "") ?? "",
           cuentaSugeridaNombre: null,
           nitSugerido: null,
@@ -249,21 +252,24 @@ const movimientos: Ruta = async (req, res) => {
   }
   const guardado = (await sql`select mov_clave, cuenta_puc, cuenta_nombre, tercero_nit, tercero_nombre, conciliado from contable_conciliacion where fuente = ${fuente}`).rows;
   const porClave = new Map(guardado.map((g) => [g.mov_clave as string, g]));
-  res.setHeader("Cache-Control", "private, no-store");
-  return res.status(200).json({
-    ok: true,
-    movimientos: filas.slice(0, 3000).map((x) => {
-      const g = porClave.get(x.clave);
-      return {
-        ...x,
-        cuenta: g?.cuenta_puc ?? null,
-        cuentaNombre: g?.cuenta_nombre ?? null,
-        terceroNit: g?.tercero_nit ?? null,
-        terceroNombre: g?.tercero_nombre ?? null,
-        conciliado: g?.conciliado ?? false,
-      };
-    }),
+  return filas.map((x) => {
+    const g = porClave.get(x.clave);
+    return {
+      ...x,
+      cuenta: (g?.cuenta_puc as string | undefined) ?? null,
+      cuentaNombre: (g?.cuenta_nombre as string | undefined) ?? null,
+      terceroNit: (g?.tercero_nit as string | undefined) ?? null,
+      terceroNombre: (g?.tercero_nombre as string | undefined) ?? null,
+      conciliado: (g?.conciliado as boolean | undefined) ?? false,
+    };
   });
+}
+
+const movimientos: Ruta = async (req, res) => {
+  await requireModulo(req, "contable", "ver");
+  const todos = await leerMovimientos(texto(param(req, "fuente"), 80), texto(param(req, "mes"), 20)); // mes: "Abril 2026" o "2026-04"
+  res.setHeader("Cache-Control", "private, no-store");
+  return res.status(200).json({ ok: true, movimientos: todos.slice(0, 3000) });
 };
 
 // ---------------------------------------------------------------- escrituras

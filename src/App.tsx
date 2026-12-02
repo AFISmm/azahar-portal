@@ -59,6 +59,7 @@ import ContableNomina from "./pages/contable/ContableNomina";
 import ContableTerceros from "./pages/contable/ContableTerceros";
 import ContableCatalogo from "./pages/contable/ContableCatalogo";
 import ContableDocumentacion from "./pages/contable/ContableDocumentacion";
+import ContableGuia from "./pages/contable/ContableGuia";
 import PosVenta from "./pages/pos/PosVenta";
 import PosCocina from "./pages/pos/PosCocina";
 import PosHistorial from "./pages/pos/PosHistorial";
@@ -126,6 +127,7 @@ export default function App() {
                       <Route path="/contable/terceros" element={<ContableTerceros />} />
                       <Route path="/contable/catalogo" element={<ContableCatalogo />} />
                       <Route path="/contable/documentacion" element={<ContableDocumentacion />} />
+                      <Route path="/contable/guia" element={<ContableGuia />} />
                     </Route>
                   </Route>
 

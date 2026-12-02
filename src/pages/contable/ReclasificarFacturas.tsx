@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Pause, Send } from "lucide-react";
 import { Card } from "../../components/Card";
@@ -226,6 +227,9 @@ export function ReclasificarFacturas() {
   return (
     <div className="space-y-4">
       <AvisoDemoSimulado />
+      <div className="flex justify-end">
+        <BotonGuia id="reclasificar" texto="Guía de esta pestaña" claro />
+      </div>
       <Card title="Reclasificar facturas de venta sincronizadas">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Alegra asienta cada factura de venta con cuentas genéricas. Por cada factura sincronizada de la hoja se publica UN comprobante que revierte ese asiento automático y pone el del libro por factura.

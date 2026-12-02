@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { contableApi } from "../../lib/contableApi";
@@ -20,8 +21,9 @@ export default function ContableDocumentacion() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Documentación"
-        description={datos ? `Bitácora del trabajo contable en Alegra desde diciembre de 2016 · actualizada el ${formatDate(datos.actualizado)}` : "Bitácora del trabajo contable en Alegra."}
-      />
+        description={datos ? `Bitácora del trabajo contable en Alegra desde diciembre de 2016 · actualizada el ${formatDate(datos.actualizado)}` : "Bitácora del trabajo contable en Alegra."}>
+        <BotonGuia id="documentacion" />
+      </PageHeader>
       <AvisoDemo />
       {cargando && <Cargando />}
       {error && <ErrorCaja mensaje={error} />}

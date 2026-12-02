@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
@@ -26,8 +27,9 @@ export default function ContableConciliacion() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Conciliación bancaria"
-        description={datos ? `${datos.cuenta} · ${datos.periodo}` : "Extracto bancario contra la contabilidad, por mes y cuenta PUC."}
-      />
+        description={datos ? `${datos.cuenta} · ${datos.periodo}` : "Extracto bancario contra la contabilidad, por mes y cuenta PUC."}>
+        <BotonGuia id="conciliacion" />
+      </PageHeader>
       <AvisoDemo />
       {cargando && <Cargando />}
       {error && <ErrorCaja mensaje={error} />}

@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Pause, Send } from "lucide-react";
 import { Card } from "../../components/Card";
@@ -246,6 +247,9 @@ export function EnviarAlegra() {
   return (
     <div className="space-y-4">
       <AvisoDemoSimulado />
+      <div className="flex justify-end">
+        <BotonGuia id="enviar-alegra" texto="Guía de esta pestaña" claro />
+      </div>
       <Card title="Enviar el mes a Alegra">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Crea en Alegra los ingresos y egresos del mes con la cuenta contable que asignaste en «Conciliar (cuentas y terceros)» y deja el borrador de la conciliación.

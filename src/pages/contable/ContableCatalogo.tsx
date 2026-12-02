@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useMemo, useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
@@ -25,7 +26,9 @@ export default function ContableCatalogo() {
 
   return (
     <div className="azahar-fade-in space-y-6">
-      <PageHeader breadcrumb="Gestión Contable" title="Catálogo de productos" description="Productos de café en Alegra, cambios aplicados y reglas de la actualización semanal." />
+      <PageHeader breadcrumb="Gestión Contable" title="Catálogo de productos" description="Productos de café en Alegra, cambios aplicados y reglas de la actualización semanal.">
+        <BotonGuia id="catalogo" />
+      </PageHeader>
       <AvisoDemo />
       <ImportadosCard destino="catalogo" titulo="Catálogo importado (productos y/o servicios)" />
       {cargando && <Cargando />}

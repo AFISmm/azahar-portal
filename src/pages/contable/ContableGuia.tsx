@@ -6,6 +6,7 @@ import {
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { Button } from "../../components/ui";
+import { BotonGuia } from "../../components/GuiaVivo";
 import { IS_DEMO_MODE } from "../../lib/backendMode";
 import { AccesoDenegado, Pestanas, usePermisoContable } from "./comunes";
 
@@ -110,6 +111,20 @@ const MODULOS: Modulo[] = [
     permiso: "Consulta.",
   },
 ];
+
+const GUIA_DE_RUTA: Record<string, string> = {
+  "/contable": "tablero",
+  "/contable/comprobantes": "comprobantes",
+  "/contable/terceros": "terceros",
+  "/contable/catalogo": "catalogo",
+  "/contable/conciliacion": "conciliacion",
+  "/contable/importacion": "importacion",
+  "/contable/nomina": "nomina",
+  "/contable/documentacion": "documentacion",
+};
+
+/** Recorrido en vivo que acompaña a cada recorrido paso a paso. */
+const GUIA_VIVO_DE_RECORRIDO: Record<string, string> = { conciliar: "enviar-alegra", nota: "nota", reclasificar: "reclasificar" };
 
 interface Paso {
   id: string;
@@ -278,12 +293,18 @@ function Mapa() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-[var(--text-secondary)]">
-          Quien solo consulta puede ver todas las pantallas; escribir en Alegra exige permiso de edición. Elige una sección abajo para ver qué hace, o ve a «Recorridos paso a paso» para practicar un proceso completo.
+          Quien solo consulta puede ver todas las pantallas; escribir en Alegra exige permiso de edición. Elige una sección abajo para ver qué hace. «Ver en vivo» abre un recorrido sobre la pantalla real, que resalta cada botón y campo; cada pantalla también trae su propio botón «Guía de esta pantalla». Para practicar un proceso completo, ve a «Recorridos paso a paso».
         </p>
       </Card>
       <div className="grid gap-4 md:grid-cols-2">
         {MODULOS.map((m) => (
-          <Card key={m.ruta} title={m.titulo} icon={<m.Icono className="h-5 w-5 text-accent-500" strokeWidth={1.75} />} actions={<BotonIr ruta={m.ruta}>Abrir</BotonIr>}>
+          <Card key={m.ruta} title={m.titulo} icon={<m.Icono className="h-5 w-5 text-accent-500" strokeWidth={1.75} />} actions={
+              <span className="flex flex-wrap items-center gap-2">
+                <BotonGuia id={GUIA_DE_RUTA[m.ruta] ?? ""} texto="Ver en vivo" claro />
+                <BotonIr ruta={m.ruta}>Abrir</BotonIr>
+              </span>
+            }
+          >
             <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">{m.paraQue}</p>
             <Lista items={m.puedes} />
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">Quién: {m.permiso}</p>
@@ -323,6 +344,11 @@ function Recorridos() {
       >
         <p className="text-sm text-[var(--text-secondary)]">{r.resumen}</p>
         <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">{r.permiso}</p>
+        {GUIA_VIVO_DE_RECORRIDO[r.id] && (
+          <div className="mt-3">
+            <BotonGuia id={GUIA_VIVO_DE_RECORRIDO[r.id]} texto="Ver este recorrido en vivo sobre la pantalla" claro />
+          </div>
+        )}
         {IS_DEMO_MODE && (
           <p className="mt-3 flex items-start gap-2 rounded-lg bg-accent-300/30 px-3 py-2 text-xs font-semibold text-brand-800">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Pause, RefreshCw, Send } from "lucide-react";
 import { Card } from "../../components/Card";
@@ -192,6 +193,9 @@ export function PublicarNota() {
   return (
     <div className="space-y-4">
       <AvisoDemoSimulado />
+      <div className="flex justify-end">
+        <BotonGuia id="nota" texto="Guía de esta pestaña" claro />
+      </div>
       <Card title="Publicar una nota contable en Alegra">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Publica en Alegra una hoja importada como «Comprobantes contables» (por ejemplo una nota de ajuste). Cada comprobante de la hoja se parte en trozos que cuadran y se publica

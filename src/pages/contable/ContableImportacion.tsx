@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, FileUp, Loader2, Sparkles } from "lucide-react";
@@ -144,8 +145,9 @@ export default function ContableImportacion() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Importación de archivos"
-        description="Sube un archivo en cualquier formato (Excel, CSV, Word, PDF, imagen…). La IA sugiere a qué módulo va la información y tú confirmas o eliges otro."
-      />
+        description="Sube un archivo en cualquier formato (Excel, CSV, Word, PDF, imagen…). La IA sugiere a qué módulo va la información y tú confirmas o eliges otro.">
+        <BotonGuia id="importacion" />
+      </PageHeader>
       <AvisoDemo />
 
       {exito && (

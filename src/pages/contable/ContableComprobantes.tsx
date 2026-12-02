@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
@@ -65,8 +66,9 @@ export default function ContableComprobantes() {
       <PageHeader
         breadcrumb="Gestión Contable"
         title="Comprobantes contables"
-        description="Detalle de los comprobantes de Alegra desde noviembre de 2025, los cierres contables destacados desde diciembre de 2016 y los que están listos para subir. Alegra tiene unos 114.000 comprobantes; los anteriores a noviembre de 2025 aún no se listan uno a uno. Usa el filtro de fechas de arriba."
-      />
+        description="Detalle de los comprobantes de Alegra desde noviembre de 2025, los cierres contables destacados desde diciembre de 2016 y los que están listos para subir. Alegra tiene unos 114.000 comprobantes; los anteriores a noviembre de 2025 aún no se listan uno a uno. Usa el filtro de fechas de arriba.">
+        <BotonGuia id="comprobantes" />
+      </PageHeader>
       <AvisoDemo />
       <Pestanas
         valor={seccion}

@@ -1,3 +1,4 @@
+import { BotonGuia } from "../../components/GuiaVivo";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
@@ -27,7 +28,9 @@ export default function ContableNomina() {
 
   return (
     <div className="azahar-fade-in space-y-6">
-      <PageHeader breadcrumb="Gestión Contable" title="Pagos de nómina" description={datos ? datos.cuenta : "Pagos dispersados desde el banco y su asiento en Alegra."} />
+      <PageHeader breadcrumb="Gestión Contable" title="Pagos de nómina" description={datos ? datos.cuenta : "Pagos dispersados desde el banco y su asiento en Alegra."}>
+        <BotonGuia id="nomina" />
+      </PageHeader>
       <AvisoDemo />
       {cargando && <Cargando />}
       {error && <ErrorCaja mensaje={error} />}

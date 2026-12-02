@@ -82,7 +82,7 @@ export const TH = "whitespace-nowrap bg-[var(--surface-muted)] px-3 py-2 text-xs
 export const TD = "whitespace-nowrap border-t border-[var(--border-subtle)] px-3 py-2 text-[var(--text-primary)]";
 export const TD_NUM = `${TD} text-right tabular-nums`;
 
-export function Pestanas<T extends string>({ valor, opciones, onCambiar }: { valor: T; opciones: { clave: T; etiqueta: string }[]; onCambiar: (v: T) => void }) {
+export function Pestanas<T extends string>({ valor, opciones, onCambiar, demo = true }: { valor: T; opciones: { clave: T; etiqueta: string }[]; onCambiar: (v: T) => void; demo?: boolean }) {
   return (
     <div className="flex flex-wrap gap-1.5" role="tablist">
       {opciones.map((o) => (
@@ -96,7 +96,7 @@ export function Pestanas<T extends string>({ valor, opciones, onCambiar }: { val
           }`}
         >
           {o.etiqueta}
-          <InsigniaDemo />
+          {demo && <InsigniaDemo />}
         </button>
       ))}
     </div>

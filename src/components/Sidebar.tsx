@@ -35,6 +35,7 @@ import {
   UsersRound,
   Boxes,
   BookOpen,
+  GraduationCap,
   Truck,
   Building2,
   ChevronDown,
@@ -92,7 +93,7 @@ const TRAZABILIDAD_ITEMS: { to: string; label: string; Icon: typeof Home; nivel:
 ];
 
 // Gestión Contable: todo el módulo es de consulta ('ver'); el cargue de archivos se procesa en el navegador.
-const CONTABLE_ITEMS: { to: string; label: string; Icon: typeof Home }[] = [
+const CONTABLE_ITEMS: { to: string; label: string; Icon: typeof Home; sinDemo?: boolean }[] = [
   { to: "/contable", label: "Tablero", Icon: Home },
   { to: "/contable/comprobantes", label: "Comprobantes contables", Icon: Receipt },
   { to: "/contable/terceros", label: "Terceros", Icon: UsersRound },
@@ -100,6 +101,7 @@ const CONTABLE_ITEMS: { to: string; label: string; Icon: typeof Home }[] = [
   { to: "/contable/conciliacion", label: "Conciliación bancaria", Icon: Landmark },
   { to: "/contable/importacion", label: "Importación de archivos", Icon: Upload },
   { to: "/contable/documentacion", label: "Documentación", Icon: BookOpen },
+  { to: "/contable/guia", label: "Guía del módulo", Icon: GraduationCap, sinDemo: true },
 ];
 
 // El sidebar ahora lleva una foto de fondo fija (finca cafetera) con un velo
@@ -218,11 +220,11 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
               {t("sidebar.gestionContable")}
             </button>
             <div className="space-y-0.5">
-              {CONTABLE_ITEMS.map(({ to, label, Icon }) => (
+              {CONTABLE_ITEMS.map(({ to, label, Icon, sinDemo }) => (
                 <NavLink key={to} to={to} end={to === "/contable"} className={({ isActive }) => itemClase(isActive)}>
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   {label}
-                  {IS_DEMO_MODE && <span className="ml-auto rounded bg-accent-500 px-1.5 py-px text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>}
+                  {IS_DEMO_MODE && !sinDemo && <span className="ml-auto rounded bg-accent-500 px-1.5 py-px text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>}
                 </NavLink>
               ))}
             </div>

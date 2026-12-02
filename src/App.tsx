@@ -62,6 +62,8 @@ import ContableDocumentacion from "./pages/contable/ContableDocumentacion";
 import ContableGuia from "./pages/contable/ContableGuia";
 import GestionOperativaDashboard from "./pages/GestionOperativaDashboard";
 import MiProyeccion from "./pages/MiProyeccion";
+import PosTablero from "./pages/pos/PosTablero";
+import GestionComercialDashboard from "./pages/GestionComercialDashboard";
 import PosVenta from "./pages/pos/PosVenta";
 import PosCocina from "./pages/pos/PosCocina";
 import PosHistorial from "./pages/pos/PosHistorial";
@@ -117,7 +119,8 @@ export default function App() {
                   <Route path="/trazabilidad/auditoria" element={<TrazAuditoria />} />
 
                   {/* POS: el acceso lo decide empleado.permisosModulos.pos (ver / editar; cada pagina lo valida y la API tambien). */}
-                  <Route path="/pos" element={<PosVenta />} />
+                  <Route path="/pos" element={<PosTablero />} />
+                  <Route path="/pos/caja" element={<PosVenta />} />
                   <Route path="/pos/cocina" element={<PosCocina />} />
                   <Route path="/pos/historial" element={<PosHistorial />} />
 
@@ -159,8 +162,11 @@ export default function App() {
                   <Route element={<ModuloRoute modulos="estrategica" />}>
                     <Route path="/gestion-estrategica" element={<GestionEstrategica />} />
                   </Route>
+                  <Route element={<ModuloRoute modulos={["comercial", "trazabilidad"]} />}>
+                    <Route path="/gestion-comercial" element={<GestionComercialDashboard />} />
+                  </Route>
                   <Route element={<ModuloRoute modulos="comercial" />}>
-                    <Route path="/gestion-comercial" element={<GestionComercial />} />
+                    <Route path="/gestion-comercial/tiendas" element={<GestionComercial />} />
                   </Route>
                   <Route element={<ModuloRoute modulos="operativa" />}>
                     <Route path="/oficina-virtual" element={<OficinaVirtual />} />

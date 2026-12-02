@@ -1,58 +1,16 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Banknote, GraduationCap, MessageSquareWarning, Sprout, TrendingUp, UserCog, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useAcceso } from "../auth/acceso";
 import { PageHeader } from "../components/PageHeader";
 import { Card } from "../components/Card";
+import { Cifra, Seccion } from "../components/TableroModulo";
+import { useCargaSegura as useCarga, valorDe as v } from "../lib/useCargaSegura";
 import { dataSource } from "../lib/dataSource";
 import { calcularAntiguedad, formatCOP, formatDate } from "../lib/format";
 import { calcularHitos, listarCursos } from "../lib/proyeccion";
 import type { CertificadoFinca, Empleado, Finca, NominaPago, Pqr, Solicitud } from "../lib/types";
-
-/** Resultado de una consulta que puede fallar (p. ej. por permisos) sin tumbar el tablero. */
-type Carga<T> = { estado: "cargando" } | { estado: "ok"; datos: T } | { estado: "error" };
-const pendiente = { estado: "cargando" } as const;
-
-function useCarga<T>(activo: boolean, f: () => Promise<T>): Carga<T> {
-  const [r, setR] = useState<Carga<T>>(pendiente);
-  useEffect(() => {
-    if (!activo) return;
-    let vivo = true;
-    f().then(
-      (datos) => vivo && setR({ estado: "ok", datos }),
-      () => vivo && setR({ estado: "error" }),
-    );
-    return () => {
-      vivo = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activo]);
-  return r;
-}
-
-function Cifra({ etiqueta, valor, nota }: { etiqueta: string; valor: ReactNode; nota?: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">{etiqueta}</p>
-      <p className="font-heading text-xl font-bold text-[var(--text-primary)]">{valor}</p>
-      {nota && <p className="text-[11px] text-[var(--text-secondary)]">{nota}</p>}
-    </div>
-  );
-}
-
-function Seccion({ titulo, icono, to, enlace, children }: { titulo: string; icono: ReactNode; to: string; enlace: string; children: ReactNode }) {
-  return (
-    <Card title={titulo} icon={icono} className="flex h-full flex-col">
-      <div className="grid flex-1 grid-cols-2 gap-4">{children}</div>
-      <Link to={to} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-800 hover:underline">
-        {enlace} <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-      </Link>
-    </Card>
-  );
-}
-
-const v = <T,>(c: Carga<T>, f: (d: T) => ReactNode): ReactNode => (c.estado === "ok" ? f(c.datos) : "—");
 
 /** Tablero de Gestión Operativa: un resumen por cada sección del módulo. */
 export default function GestionOperativaDashboard() {

@@ -88,7 +88,6 @@ interface ItemMenu {
 // Trazabilidad: cada ítem pide un nivel mínimo en su módulo ('ver' | 'editar'),
 // que se asigna en Gestión de usuarios. La API valida lo mismo.
 const TRAZABILIDAD_ITEMS: { to: string; label: string; Icon: typeof Home; nivel: "ver" | "editar" }[] = [
-  { to: "/trazabilidad", label: "Resumen", Icon: Home, nivel: "ver" },
   { to: "/trazabilidad/finca", label: "Finca / Origen", Icon: Sprout, nivel: "ver" },
   { to: "/trazabilidad/certificacion", label: "Certificaciones", Icon: BadgeCheck, nivel: "ver" },
   { to: "/trazabilidad/lote-verde", label: "Beneficiado y trilla", Icon: Coffee, nivel: "ver" },
@@ -101,14 +100,13 @@ const TRAZABILIDAD_ITEMS: { to: string; label: string; Icon: typeof Home; nivel:
 
 // Sistema POS: cada ítem pide un nivel mínimo en su módulo 'pos' ('ver' | 'editar'); la API valida lo mismo.
 const POS_ITEMS: { to: string; label: string; Icon: typeof Home; nivel: "ver" | "editar" }[] = [
-  { to: "/pos", label: "Caja", Icon: ShoppingCart, nivel: "editar" },
+  { to: "/pos/caja", label: "Caja", Icon: ShoppingCart, nivel: "editar" },
   { to: "/pos/cocina", label: "Cocina", Icon: ChefHat, nivel: "ver" },
   { to: "/pos/historial", label: "Historial", Icon: ClipboardList, nivel: "ver" },
 ];
 
 // Gestión Contable: todo el módulo es de consulta ('ver'); el cargue de archivos se procesa en el navegador.
 const CONTABLE_ITEMS: { to: string; label: string; Icon: typeof Home; sinDemo?: boolean }[] = [
-  { to: "/contable", label: "Tablero", Icon: Home },
   { to: "/contable/comprobantes", label: "Comprobantes contables", Icon: Receipt },
   { to: "/contable/terceros", label: "Terceros", Icon: UsersRound },
   { to: "/contable/catalogo", label: "Catálogo de productos", Icon: Boxes },
@@ -157,12 +155,15 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
   const menu: ItemMenu[] = [
     { to: "/gestion-estrategica", claveLabel: "sidebar.gestionEstrategica", Icon: Compass, visible: acceso.ver("estrategica") },
     {
-      to: acceso.ver("comercial") ? "/gestion-comercial" : "/trazabilidad",
+      to: "/gestion-comercial",
       claveLabel: "sidebar.gestionComercial",
       Icon: Store,
       visible: acceso.ver("comercial") || tieneTraz,
       prefijos: ["/gestion-comercial", "/trazabilidad"],
-      hijos: [{ to: "/trazabilidad", claveLabel: "sidebar.trazabilidad", Icon: Coffee, visible: tieneTraz }],
+      hijos: [
+        { to: "/gestion-comercial/tiendas", etiqueta: "Tiendas", Icon: Store, visible: acceso.ver("comercial") },
+        { to: "/trazabilidad", claveLabel: "sidebar.trazabilidad", Icon: Coffee, visible: tieneTraz },
+      ],
     },
     {
       to: "/gestion-operativa",
@@ -171,7 +172,6 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
       visible: true,
       prefijos: ["/gestion-operativa", "/nomina", "/admin", "/cotiza-tu-plan", "/proyeccion"],
       hijos: [
-        { to: "/gestion-operativa", etiqueta: "Tablero", Icon: Home, visible: true, exacto: true },
         { to: "/nomina/inicio", claveLabel: "sidebar.nomina", Icon: Banknote, visible: true, prefijos: ["/nomina"] },
         { to: "/admin/usuarios", claveLabel: "sidebar.gestionUsuarios", Icon: UserCog, visible: acceso.ver("usuarios") },
         { to: "/proyeccion", etiqueta: "Mi proyección", Icon: TrendingUp, visible: true },
@@ -180,7 +180,7 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
         { to: "/cotiza-tu-plan", claveLabel: "sidebar.cotizaPlan", Icon: Receipt, visible: acceso.ver("usuarios") },
       ],
     },
-    { to: acceso.editar("pos") ? "/pos" : "/pos/cocina", claveLabel: "sidebar.pos", Icon: ShoppingCart, visible: tienePos, prefijos: ["/pos"] },
+    { to: "/pos", claveLabel: "sidebar.pos", Icon: ShoppingCart, visible: tienePos, prefijos: ["/pos"] },
     { to: "/contable", claveLabel: "sidebar.gestionContable", Icon: Calculator, visible: acceso.ver("contable") },
     { to: "/oficina-virtual", claveLabel: "sidebar.oficinaVirtual", Icon: Building2, visible: true },
     { to: "/informacion-general", claveLabel: "sidebar.informacionGeneral", Icon: Info, visible: acceso.ver("informacion") },

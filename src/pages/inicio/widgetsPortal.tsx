@@ -172,7 +172,7 @@ export function WidgetAccesosRapidos({ tam }: { tam: Tam }) {
     { to: "/mi-perfil", etiqueta: "Mi perfil", Icon: UserCog, visible: true },
     { to: "/trazabilidad", etiqueta: "Trazabilidad", Icon: Coffee, visible: a.ver("trazabilidad") },
     { to: "/contable", etiqueta: "Contable", Icon: Calculator, visible: a.ver("contable") },
-    { to: "/gestion-comercial", etiqueta: "Tiendas", Icon: Store, visible: a.ver("comercial") },
+    { to: "/gestion-comercial/tiendas", etiqueta: "Tiendas", Icon: Store, visible: a.ver("comercial") },
     { to: "/gestion-operativa/fincas", etiqueta: "Fincas", Icon: Sprout, visible: a.ver("operativa") },
     { to: "/admin/usuarios", etiqueta: "Usuarios", Icon: Users, visible: a.ver("usuarios") },
   ];

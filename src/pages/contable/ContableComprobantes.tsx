@@ -8,6 +8,8 @@ import { descargarCSV } from "../../lib/contableCarga";
 import { mesIsoAEtiqueta, useFiltroFechas } from "../../lib/contableFechas";
 import { formatDate } from "../../lib/format";
 import { ImportadosCard } from "./ImportadosCard";
+import { PublicarNota } from "./PublicarNota";
+import { ReclasificarFacturas } from "./ReclasificarFacturas";
 import { AccesoDenegado, Pestanas, AvisoDemo, Cargando, ErrorCaja, Kpi, TD, TD_NUM, TH, Tabla, cop, num, usePermisoContable } from "./comunes";
 
 const ESTADOS: Record<string, string> = { open: "Abierto", void: "Anulado", "vista previa": "Vista previa (sin subir)" };
@@ -20,7 +22,7 @@ export default function ContableComprobantes() {
   const [consulta, setConsulta] = useState("");
   const [estado, setEstado] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [seccion, setSeccion] = useState<"alegra" | "comprobante" | "factura-compra" | "factura-venta">("alegra");
+  const [seccion, setSeccion] = useState<"alegra" | "comprobante" | "nota" | "reclasificar" | "factura-compra" | "factura-venta">("alegra");
   const [datos, setDatos] = useState<RespuestaComprobantes | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -72,11 +74,15 @@ export default function ContableComprobantes() {
         opciones={[
           { clave: "alegra", etiqueta: "Comprobantes de Alegra" },
           { clave: "comprobante", etiqueta: "Comprobantes importados" },
+          { clave: "nota", etiqueta: "Publicar nota en Alegra" },
+          { clave: "reclasificar", etiqueta: "Reclasificar facturas" },
           { clave: "factura-compra", etiqueta: "Facturas de compra" },
           { clave: "factura-venta", etiqueta: "Facturas de venta" },
         ]}
       />
       {seccion === "comprobante" && <ImportadosCard destino="comprobante" titulo="Comprobantes contables importados" />}
+      {seccion === "nota" && <PublicarNota />}
+      {seccion === "reclasificar" && <ReclasificarFacturas />}
       {seccion === "factura-compra" && <ImportadosCard destino="factura-compra" titulo="Facturas de compra importadas" />}
       {seccion === "factura-venta" && <ImportadosCard destino="factura-venta" titulo="Facturas de venta importadas" />}
       {seccion === "alegra" && error && <ErrorCaja mensaje={error} />}

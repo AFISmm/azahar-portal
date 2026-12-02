@@ -1,3 +1,4 @@
+import { IS_DEMO_MODE } from "../../lib/backendMode";
 import { useAcceso } from "../../auth/acceso";
 import { Card } from "../../components/Card";
 
@@ -25,3 +26,14 @@ export function SinAccesoPos({ funcion }: { funcion: string }) {
   );
 }
 
+
+/** Aviso del modo demo: datos de ejemplo y acciones simuladas (solo se ve sin backend). */
+export function AvisoDemoPos() {
+  if (!IS_DEMO_MODE) return null;
+  return (
+    <p className="mb-4 rounded-lg bg-accent-300/30 px-3 py-2 text-xs font-semibold text-brand-800">
+      <span className="mr-1.5 inline-flex items-center rounded bg-accent-500 px-1.5 py-px align-middle text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>
+      Datos de EJEMPLO y acciones simuladas: puedes vender, cobrar y mover la cocina, pero no se guarda nada. Se reinicia al recargar la página.
+    </p>
+  );
+}

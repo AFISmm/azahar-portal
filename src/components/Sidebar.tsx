@@ -39,6 +39,8 @@ import {
   Truck,
   Building2,
   ChevronDown,
+  ShoppingCart,
+  ChefHat,
 } from "lucide-react";
 import { useAcceso } from "../auth/acceso";
 import { useAuth } from "../auth/AuthContext";
@@ -92,6 +94,13 @@ const TRAZABILIDAD_ITEMS: { to: string; label: string; Icon: typeof Home; nivel:
   { to: "/trazabilidad/auditoria", label: "Auditoría", Icon: History, nivel: "editar" },
 ];
 
+// Sistema POS: cada ítem pide un nivel mínimo en su módulo 'pos' ('ver' | 'editar'); la API valida lo mismo.
+const POS_ITEMS: { to: string; label: string; Icon: typeof Home; nivel: "ver" | "editar" }[] = [
+  { to: "/pos", label: "Caja", Icon: ShoppingCart, nivel: "editar" },
+  { to: "/pos/cocina", label: "Cocina", Icon: ChefHat, nivel: "ver" },
+  { to: "/pos/historial", label: "Historial", Icon: ClipboardList, nivel: "ver" },
+];
+
 // Gestión Contable: todo el módulo es de consulta ('ver'); el cargue de archivos se procesa en el navegador.
 const CONTABLE_ITEMS: { to: string; label: string; Icon: typeof Home; sinDemo?: boolean }[] = [
   { to: "/contable", label: "Tablero", Icon: Home },
@@ -134,10 +143,12 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
   const acceso = useAcceso();
   const tieneTraz = acceso.ver("trazabilidad");
   const enTraz = location.pathname.startsWith("/trazabilidad");
+  const tienePos = acceso.ver("pos");
+  const enPos = location.pathname.startsWith("/pos");
   const enContable = location.pathname.startsWith("/contable");
   const esDesarrollador = empleado?.tipoCuenta === "desarrollador";
   // Orden del menú principal. Trazabilidad cuelga de Gestión Comercial; Nómina, Gestión de usuarios, PQR y
-  // Cotiza tu plan cuelgan de Gestión Operativa. El Sistema POS ya no aparece en el menú.
+  // Cotiza tu plan cuelgan de Gestión Operativa. El Sistema POS tiene su propia entrada, con su submenú (Caja, Cocina, Historial).
   const menu: ItemMenu[] = [
     { to: "/gestion-estrategica", claveLabel: "sidebar.gestionEstrategica", Icon: Compass, visible: acceso.ver("estrategica") },
     {
@@ -161,13 +172,14 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
         { to: "/cotiza-tu-plan", claveLabel: "sidebar.cotizaPlan", Icon: Receipt, visible: acceso.ver("usuarios") },
       ],
     },
+    { to: acceso.editar("pos") ? "/pos" : "/pos/cocina", claveLabel: "sidebar.pos", Icon: ShoppingCart, visible: tienePos, prefijos: ["/pos"] },
     { to: "/contable", claveLabel: "sidebar.gestionContable", Icon: Calculator, visible: acceso.ver("contable") },
     { to: "/oficina-virtual", claveLabel: "sidebar.oficinaVirtual", Icon: Building2, visible: true },
     { to: "/informacion-general", claveLabel: "sidebar.informacionGeneral", Icon: Info, visible: acceso.ver("informacion") },
   ];
   const rutaActiva = (item: { to: string; prefijos?: string[] }) =>
     [item.to, ...(item.prefijos ?? [])].some((pref) => location.pathname === pref || location.pathname.startsWith(`${pref}/`));
-  const enNomina = !enTraz && !enContable && !enPaginaIndependiente && (location.pathname.startsWith("/nomina") || location.pathname.startsWith("/admin"));
+  const enNomina = !enTraz && !enPos && !enContable && !enPaginaIndependiente && (location.pathname.startsWith("/nomina") || location.pathname.startsWith("/admin"));
 
   return (
     <aside
@@ -225,6 +237,24 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   {label}
                   {IS_DEMO_MODE && !sinDemo && <span className="ml-auto rounded bg-accent-500 px-1.5 py-px text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        ) : enPos ? (
+          <div>
+            <button
+              onClick={() => navigate("/inicio")}
+              className="mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold text-cream-200/80 transition hover:bg-white/10 hover:text-cream-100"
+            >
+              <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              {t("sidebar.pos")}
+            </button>
+            <div className="space-y-0.5">
+              {POS_ITEMS.filter(({ nivel }) => (nivel === "editar" ? acceso.editar("pos") : acceso.ver("pos"))).map(({ to, label, Icon }) => (
+                <NavLink key={to} to={to} end className={({ isActive }) => itemClase(isActive)}>
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  {label}
                 </NavLink>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
@@ -139,6 +140,8 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
   const { empleado, signOut } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
+  // Módulos que la persona abrió o cerró a mano con la flecha; si no hay elección, se abre solo el módulo activo.
+  const [plegado, setPlegado] = useState<Record<string, boolean>>({});
   const navigate = useNavigate();
   // Rutas que, aunque empiecen con "/admin", son ítems sueltos del sidebar
   // principal (no parte del sub-sidebar de Administración de NÓMINA).
@@ -331,13 +334,28 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
 
             {menu.filter((item) => item.visible).map((item) => {
               const hijos = (item.hijos ?? []).filter((h) => h.visible);
-              const abierto = hijos.length > 0 && rutaActiva(item);
+              const abierto = hijos.length > 0 && (plegado[item.to] ?? rutaActiva(item));
               return (
                 <div key={item.to} className="space-y-0.5">
                   <NavLink to={item.to} className={() => itemClase(rutaActiva(item) && hijos.length === 0)}>
                     <item.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                     <span className="flex-1">{item.etiqueta ?? (item.claveLabel ? t(item.claveLabel) : "")}</span>
-                    {hijos.length > 0 && <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition ${abierto ? "rotate-180" : ""}`} strokeWidth={1.75} />}
+                    {hijos.length > 0 && (
+                      <button
+                        type="button"
+                        aria-label={abierto ? "Ocultar secciones" : "Mostrar secciones"}
+                        aria-expanded={abierto}
+                        onClick={(e) => {
+                          // La flecha solo despliega o pliega las secciones; no navega.
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setPlegado((p) => ({ ...p, [item.to]: !abierto }));
+                        }}
+                        className="-mr-1 rounded p-1 transition hover:bg-white/10"
+                      >
+                        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition ${abierto ? "rotate-180" : ""}`} strokeWidth={1.75} />
+                      </button>
+                    )}
                   </NavLink>
                   {abierto && (
                     <div className="ml-4 space-y-0.5 border-l border-white/15 pl-2">

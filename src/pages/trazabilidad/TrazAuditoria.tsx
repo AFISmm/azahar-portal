@@ -1,7 +1,7 @@
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
-import { AccesoDenegado, Cargando, ErrorCaja, useCarga, usePermisosTraz } from "./comunes";
+import { AccesoDenegado, Cargando, ErrorCaja, useCarga, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 function fmt(iso: string) {
   return new Date(iso).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
@@ -20,6 +20,7 @@ export default function TrazAuditoria() {
         title="Registro de auditoría"
         description="Bitácora de solo-anexado: quién registró qué y cuándo. Los registros nunca se editan ni se borran; se corrigen con uno nuevo."
       />
+      <AvisoDemoTraz />
       <Card>
         {cargando && <Cargando />}
         {error && <ErrorCaja mensaje={error} />}

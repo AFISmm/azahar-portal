@@ -5,8 +5,7 @@ import { Button, Field, Input, Select } from "../../components/ui";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, ExitoCaja, Hint, LISTA, SUBTITULO_FORM, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazFinca() {
   const { ver, editar } = usePermisosTraz();
@@ -18,6 +17,7 @@ export default function TrazFinca() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Etapa 1 — Finca / Origen" description="Datos capturados por el productor o el responsable de campo." />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

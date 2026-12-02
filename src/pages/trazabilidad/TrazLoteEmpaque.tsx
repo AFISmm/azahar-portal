@@ -5,8 +5,7 @@ import { Button, Field, Input, Select } from "../../components/ui";
 import { fmtFecha, trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, LISTA, RequiereAntes, SUBTITULO_FORM, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazLoteEmpaque() {
   const { ver, editar } = usePermisosTraz();
@@ -25,6 +24,7 @@ export default function TrazLoteEmpaque() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Etapa 4 — Empaque y distribución" description="Este es el punto que se enlaza al QR de la bolsa." />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

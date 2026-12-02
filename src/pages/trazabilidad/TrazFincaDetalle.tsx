@@ -5,7 +5,7 @@ import { Card } from "../../components/Card";
 import { BotonVerCertificado } from "../../components/CertificadoDemo";
 import MapaOrigenes from "../../components/MapaOrigenesCargador";
 import { fmtFecha, trazabilidadApi } from "../../lib/trazabilidadApi";
-import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz } from "./comunes";
+import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 function Fila({ label, valor }: { label: string; valor: string | null | undefined }) {
   return (
@@ -35,6 +35,7 @@ export default function TrazFincaDetalle() {
         title={finca.nombre}
         description={[finca.region, finca.variedad].filter(Boolean).join(" · ") || "Región y variedad no registradas"}
       />
+      <AvisoDemoTraz />
       <Link to="/trazabilidad/finca" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline">
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} /> Fincas
       </Link>

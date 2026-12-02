@@ -5,8 +5,7 @@ import { Button, Field, Input, Label, Select } from "../../components/ui";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, ExitoCaja, LISTA, RequiereAntes, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazLoteTostado() {
   const { ver, editar } = usePermisosTraz();
@@ -26,6 +25,7 @@ export default function TrazLoteTostado() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Etapa 3 — Tueste" />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

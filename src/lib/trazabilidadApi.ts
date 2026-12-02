@@ -1,5 +1,8 @@
-// Cliente HTTP del módulo de Trazabilidad (ver api/trazabilidad.ts). Se habla
-// siempre con el backend real: el módulo no tiene datos de demostración.
+import { IS_DEMO_MODE } from "./backendMode";
+import { trazabilidadDemo } from "./trazabilidadDemo";
+
+// Cliente HTTP del módulo de Trazabilidad (ver api/trazabilidad.ts). Con el backend activo habla con él;
+// en modo demo usa datos de ejemplo en memoria (src/lib/trazabilidadDemo.ts).
 
 export interface FincaTraz {
   id: string;
@@ -125,7 +128,7 @@ async function llamar<T>(r: string, params: Record<string, string> = {}, cuerpo?
   return payload;
 }
 
-export const trazabilidadApi = {
+const trazabilidadApiReal = {
   resumen: () =>
     llamar<{
       conteos: { fincas: number; lotesVerdes: number; lotesTostados: number; lotesEmpaque: number };
@@ -162,6 +165,8 @@ export const trazabilidadApi = {
     return payload.url;
   },
 };
+
+export const trazabilidadApi: typeof trazabilidadApiReal = IS_DEMO_MODE ? trazabilidadDemo : trazabilidadApiReal;
 
 /** yyyy-MM-dd -> "12 sep 2026" sin pasar por Date (evita el desfase de zona horaria). */
 export function fmtFecha(f: string | null | undefined, largo = false): string | null {

@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { fmtFecha, trazabilidadApi } from "../../lib/trazabilidadApi";
-import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz } from "./comunes";
+import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 function Fila({ label, valor }: { label: string; valor: string | number | null | undefined }) {
   return (
@@ -27,6 +27,7 @@ export default function TrazLoteVerdeDetalle() {
   return (
     <div className="azahar-fade-in space-y-6">
       <PageHeader breadcrumb="Trazabilidad" title={`Lote verde — ${l.fincaNombre ?? ""}`} description={l.tipoProceso ?? "Proceso sin especificar"} />
+      <AvisoDemoTraz />
       <Link to="/trazabilidad/lote-verde" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline">
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} /> Lotes verdes
       </Link>

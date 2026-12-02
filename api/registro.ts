@@ -113,7 +113,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(403).json({
       ok: false,
       motivo: "error",
-      mensaje: "Las cuentas @mercurymethods.com las crea un administrador. Pídele que cree tu cuenta desde Gestión de usuarios.",
+      mensaje: "Las cuentas @mercurymethods.com y @metisnexa.com las crea un administrador. Pídele que cree tu cuenta desde Gestión de usuarios.",
     });
   }
 

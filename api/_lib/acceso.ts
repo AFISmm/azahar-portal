@@ -3,18 +3,22 @@
 // módulo, 'ver' o 'editar' ('editar' implica 'ver'); sin entrada = sin acceso.
 // Lo asignan los administradores en Gestión de usuarios.
 //
-// REGLA DE ACCESO TOTAL: toda cuenta cuyo correo termine en @mercurymethods.com
-// tiene 'editar' en TODOS los módulos, sin importar lo guardado en la base. Se
-// evalúa siempre en el servidor, a partir del correo de la fila.
+// REGLA DE ACCESO TOTAL: toda cuenta cuyo correo termine en uno de los dominios de
+// DOMINIOS_ACCESO_TOTAL (@mercurymethods.com y @metisnexa.com) tiene 'editar' en TODOS
+// los módulos, sin importar lo guardado en la base. Se evalúa siempre en el servidor, a
+// partir del correo de la fila.
 //
-// IMPORTANTE: sin verificación de correo (el login con Google se eliminó), esa
-// regla solo es segura si NADIE puede obtener un correo de este dominio por su
-// cuenta. Por eso el registro público (api/registro.ts) lo rechaza y el cambio
-// de correo propio (api/auth/me.ts) no permite pasar a este dominio: estas
-// cuentas solo las crea un administrador desde Gestión de usuarios.
+// IMPORTANTE: sin verificación de correo, esa regla solo es segura si NADIE puede obtener
+// un correo de estos dominios por su cuenta. Por eso el registro público (api/registro.ts)
+// los rechaza y el cambio de correo propio (api/auth/me.ts) no permite pasar a ellos: estas
+// cuentas solo las crea un administrador desde Gestión de usuarios. Todas esas
+// protecciones usan tieneAccesoTotal(), así que cubren cada dominio de la lista.
+// Al agregar un dominio, revisa antes que en la tabla `empleados` no haya ya cuentas de ese
+// dominio que no sean del equipo: pasarían a tener acceso total de inmediato.
+// (src/lib/accesoTotal.ts repite la lista para el cliente: mantenerlas iguales.)
 // ============================================================================
 
-export const DOMINIO_ACCESO_TOTAL = "@mercurymethods.com";
+export const DOMINIOS_ACCESO_TOTAL = ["@mercurymethods.com", "@metisnexa.com"] as const;
 
 /**
  * Un módulo por ítem del sidebar. "rrhh" es la administración de Nómina (solicitudes, incapacidades,
@@ -30,7 +34,9 @@ const MODULOS_ADMIN: Modulo[] = ["estrategica", "comercial", "operativa", "infor
 const GRUPO_NEGOCIO: Modulo[] = ["estrategica", "comercial", "operativa", "informacion"];
 
 export function tieneAccesoTotal(correo: string | null | undefined): boolean {
-  return typeof correo === "string" && correo.trim().toLowerCase().endsWith(DOMINIO_ACCESO_TOTAL);
+  if (typeof correo !== "string") return false;
+  const c = correo.trim().toLowerCase();
+  return DOMINIOS_ACCESO_TOTAL.some((d) => c.endsWith(d)); // con la @ incluida: «x@evil-metisnexa.com» y los subdominios no cuentan
 }
 
 /** Limpia lo que venga de la base o del cliente: solo módulos y niveles válidos. */

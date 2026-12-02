@@ -1,3 +1,4 @@
+import { tieneAccesoTotal } from "../../lib/accesoTotal";
 import { type FormEvent, useState } from "react";
 import { UserPlus, Save } from "lucide-react";
 import type { Empleado, NuevoEmpleadoInput } from "../../lib/types";
@@ -8,12 +9,12 @@ import { IS_DEMO_MODE } from "../../lib/backendMode";
 export const DEPARTAMENTOS = ["Talento Humano", "Operaciones de Tienda", "Logística y Abastecimiento", "Finanzas", "Mercadeo", "Producción y Calidad", "Tecnología y Desarrollo"];
 export const TIPOS_CONTRATO = ["Término indefinido", "Término fijo", "Aprendizaje SENA", "Prestación de servicios"];
 
-// Las cuentas de @mercurymethods.com son del equipo de desarrollo: no tiene
+// Las cuentas de @mercurymethods.com y @metisnexa.com son del equipo de desarrollo: no tiene
 // sentido pedirles cargo, departamento, tipo de contrato, vacaciones o salario.
 // Para esas cuentas el cargo es siempre DESARROLLADOR (sin nombre de empresa) y
 // el resto se completa con valores fijos al enviar (ver handleSubmit).
 function esCuentaExterna(correo: string): boolean {
-  return correo.trim().toLowerCase().endsWith("@mercurymethods.com");
+  return tieneAccesoTotal(correo);
 }
 
 const CARGO_DESARROLLADOR = "DESARROLLADOR";

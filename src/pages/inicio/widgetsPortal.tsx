@@ -173,7 +173,7 @@ export function WidgetAccesosRapidos({ tam }: { tam: Tam }) {
     { to: "/trazabilidad", etiqueta: "Trazabilidad", Icon: Coffee, visible: a.ver("trazabilidad") },
     { to: "/contable", etiqueta: "Contable", Icon: Calculator, visible: a.ver("contable") },
     { to: "/gestion-comercial", etiqueta: "Tiendas", Icon: Store, visible: a.ver("comercial") },
-    { to: "/gestion-operativa", etiqueta: "Fincas", Icon: Sprout, visible: a.ver("operativa") },
+    { to: "/gestion-operativa/fincas", etiqueta: "Fincas", Icon: Sprout, visible: a.ver("operativa") },
     { to: "/admin/usuarios", etiqueta: "Usuarios", Icon: Users, visible: a.ver("usuarios") },
   ];
   const visibles = accesos.filter((x) => x.visible).slice(0, tam === "L" ? 8 : 4);
@@ -287,7 +287,7 @@ export function WidgetCertificadosFincas({ tam }: { tam: Tam }) {
   const vencidos = certs.filter((c) => c.dias < 0).length;
   const porVencer = certs.filter((c) => c.dias >= 0 && c.dias <= 60).length;
   return (
-    <WidgetShell titulo="Certificados de fincas" icono={<Award className="h-4 w-4" strokeWidth={1.75} />} onClick={() => navigate("/gestion-operativa")}>
+    <WidgetShell titulo="Certificados de fincas" icono={<Award className="h-4 w-4" strokeWidth={1.75} />} onClick={() => navigate("/gestion-operativa/fincas")}>
       {cargando ? (
         <Cargando />
       ) : (

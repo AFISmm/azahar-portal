@@ -60,6 +60,8 @@ import ContableTerceros from "./pages/contable/ContableTerceros";
 import ContableCatalogo from "./pages/contable/ContableCatalogo";
 import ContableDocumentacion from "./pages/contable/ContableDocumentacion";
 import ContableGuia from "./pages/contable/ContableGuia";
+import GestionOperativaDashboard from "./pages/GestionOperativaDashboard";
+import MiProyeccion from "./pages/MiProyeccion";
 import PosVenta from "./pages/pos/PosVenta";
 import PosCocina from "./pages/pos/PosCocina";
 import PosHistorial from "./pages/pos/PosHistorial";
@@ -93,6 +95,10 @@ export default function App() {
                   <Route path="/nomina/incapacidades" element={<Incapacidades />} />
                   <Route path="/nomina/documentos" element={<Documentos />} />
                   <Route path="/nomina/certificados" element={<Certificados />} />
+
+                  {/* Gestión Operativa: tablero con el resumen de cada sección, y Mi proyección (cada persona ve la suya). */}
+                  <Route path="/gestion-operativa" element={<GestionOperativaDashboard />} />
+                  <Route path="/proyeccion" element={<MiProyeccion />} />
 
                   <Route path="/mi-perfil" element={<MiPerfil />} />
 
@@ -158,7 +164,7 @@ export default function App() {
                   </Route>
                   <Route element={<ModuloRoute modulos="operativa" />}>
                     <Route path="/oficina-virtual" element={<OficinaVirtual />} />
-                    <Route path="/gestion-operativa" element={<GestionOperativa />} />
+                    <Route path="/gestion-operativa/fincas" element={<GestionOperativa />} />
                   </Route>
                   <Route element={<ModuloRoute modulos="informacion" />}>
                     <Route path="/informacion-general" element={<InformacionGeneral />} />

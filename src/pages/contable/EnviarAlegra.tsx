@@ -14,7 +14,7 @@ import {
   type MesEnviado,
   type PlanEnvio,
 } from "../../lib/contableApi";
-import { ErrorCaja, TD, TD_NUM, TH, Tabla, pesos2 } from "./comunes";
+import { AvisoDemoSimulado, ErrorCaja, TD, TD_NUM, TH, Tabla, pesos2 } from "./comunes";
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const mensajeDe = (e: unknown, defecto: string) => (e instanceof Error ? e.message : defecto);
@@ -245,6 +245,7 @@ export function EnviarAlegra() {
 
   return (
     <div className="space-y-4">
+      <AvisoDemoSimulado />
       <Card title="Enviar el mes a Alegra">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Crea en Alegra los ingresos y egresos del mes con la cuenta contable que asignaste en «Conciliar (cuentas y terceros)» y deja el borrador de la conciliación.

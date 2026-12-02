@@ -41,6 +41,7 @@ import {
   ChevronDown,
   ShoppingCart,
   ChefHat,
+  TrendingUp,
 } from "lucide-react";
 import { useAcceso } from "../auth/acceso";
 import { useAuth } from "../auth/AuthContext";
@@ -72,7 +73,11 @@ const ADMINISTRACION: { to: string; claveLabel: ClaveTraduccion; Icon: typeof Ho
 
 interface ItemMenu {
   to: string;
-  claveLabel: ClaveTraduccion;
+  claveLabel?: ClaveTraduccion;
+  /** Texto fijo cuando la sección no tiene clave de traducción. */
+  etiqueta?: string;
+  /** Solo se marca activo en la ruta exacta (no en sus subrutas). */
+  exacto?: boolean;
   Icon: typeof Home;
   visible: boolean;
   /** Prefijos de ruta que mantienen abierto el grupo (además de `to`). */
@@ -160,14 +165,17 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
       hijos: [{ to: "/trazabilidad", claveLabel: "sidebar.trazabilidad", Icon: Coffee, visible: tieneTraz }],
     },
     {
-      to: acceso.ver("operativa") ? "/gestion-operativa" : "/nomina/inicio",
+      to: "/gestion-operativa",
       claveLabel: "sidebar.gestionOperativa",
       Icon: Sprout,
       visible: true,
-      prefijos: ["/gestion-operativa", "/nomina", "/admin", "/cotiza-tu-plan"],
+      prefijos: ["/gestion-operativa", "/nomina", "/admin", "/cotiza-tu-plan", "/proyeccion"],
       hijos: [
+        { to: "/gestion-operativa", etiqueta: "Tablero", Icon: Home, visible: true, exacto: true },
         { to: "/nomina/inicio", claveLabel: "sidebar.nomina", Icon: Banknote, visible: true, prefijos: ["/nomina"] },
         { to: "/admin/usuarios", claveLabel: "sidebar.gestionUsuarios", Icon: UserCog, visible: acceso.ver("usuarios") },
+        { to: "/proyeccion", etiqueta: "Mi proyección", Icon: TrendingUp, visible: true },
+        { to: "/gestion-operativa/fincas", etiqueta: "Fincas y certificados", Icon: Sprout, visible: acceso.ver("operativa") },
         { to: "/admin/pqr", claveLabel: "sidebar.gestionPqr", Icon: MessageSquareWarning, visible: esDesarrollador },
         { to: "/cotiza-tu-plan", claveLabel: "sidebar.cotizaPlan", Icon: Receipt, visible: acceso.ver("usuarios") },
       ],
@@ -325,18 +333,18 @@ export function Sidebar({ abierto = false, onCerrar, oculto = false, onOcultar }
               const hijos = (item.hijos ?? []).filter((h) => h.visible);
               const abierto = hijos.length > 0 && rutaActiva(item);
               return (
-                <div key={item.claveLabel} className="space-y-0.5">
+                <div key={item.to} className="space-y-0.5">
                   <NavLink to={item.to} className={() => itemClase(rutaActiva(item) && hijos.length === 0)}>
                     <item.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                    <span className="flex-1">{t(item.claveLabel)}</span>
+                    <span className="flex-1">{item.etiqueta ?? (item.claveLabel ? t(item.claveLabel) : "")}</span>
                     {hijos.length > 0 && <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition ${abierto ? "rotate-180" : ""}`} strokeWidth={1.75} />}
                   </NavLink>
                   {abierto && (
                     <div className="ml-4 space-y-0.5 border-l border-white/15 pl-2">
                       {hijos.map((h) => (
-                        <NavLink key={h.to} to={h.to} className={() => itemClase(rutaActiva(h))}>
+                        <NavLink key={h.to} to={h.to} className={() => itemClase(h.exacto ? location.pathname === h.to : rutaActiva(h))}>
                           <h.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                          {t(h.claveLabel)}
+                          {h.etiqueta ?? (h.claveLabel ? t(h.claveLabel) : "")}
                         </NavLink>
                       ))}
                     </div>

@@ -196,7 +196,7 @@ export function RFincas() {
     { total: 12, porVencer: 3, vencidos: 1 },
   );
   return (
-    <WidgetShell titulo="Certificados de fincas" icono={<Award className="h-4 w-4" strokeWidth={1.75} />} demo={r.demo} onClick={() => navigate("/gestion-operativa")}>
+    <WidgetShell titulo="Certificados de fincas" icono={<Award className="h-4 w-4" strokeWidth={1.75} />} demo={r.demo} onClick={() => navigate("/gestion-operativa/fincas")}>
       {r.cargando ? (
         <Cargando />
       ) : (

@@ -13,11 +13,31 @@ export function usePermisoContable() {
   return { tieneAcceso: acceso.ver("contable") };
 }
 
+/** Insignia «DEMO»: aparece en las pestañas y el menú cuando lo que se ve son datos de ejemplo (modo demo). */
+export function InsigniaDemo() {
+  if (!IS_DEMO_MODE) return null;
+  return (
+    <span className="ml-1.5 inline-flex items-center rounded bg-accent-500 px-1.5 py-px align-middle text-[9px] font-bold leading-none tracking-wider text-brand-900" title="Datos de ejemplo">
+      DEMO
+    </span>
+  );
+}
+
 export function AvisoDemo() {
   if (!IS_DEMO_MODE) return null;
   return (
     <p className="rounded-lg bg-accent-300/30 px-3 py-2 text-xs font-semibold text-brand-800">
-      Modo demo: se muestran datos de EJEMPLO inventados. Los datos reales de Azahar solo se ven con el backend activo y el permiso del módulo.
+      <InsigniaDemo /> Modo demo: se muestran datos de EJEMPLO inventados. Los datos reales de Azahar solo se ven con el backend activo y el permiso del módulo.
+    </p>
+  );
+}
+
+/** Aviso de las pantallas que envían a Alegra: en demo todo se simula en pantalla y no sale nada. */
+export function AvisoDemoSimulado() {
+  if (!IS_DEMO_MODE) return null;
+  return (
+    <p className="rounded-lg bg-accent-300/30 px-3 py-2 text-xs font-semibold text-brand-800">
+      <InsigniaDemo /> Datos de EJEMPLO y acciones simuladas: puedes probar todo el flujo, pero no se envía nada a Alegra ni se guarda nada. Se reinicia al recargar la página.
     </p>
   );
 }
@@ -76,6 +96,7 @@ export function Pestanas<T extends string>({ valor, opciones, onCambiar }: { val
           }`}
         >
           {o.etiqueta}
+          <InsigniaDemo />
         </button>
       ))}
     </div>

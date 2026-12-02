@@ -4,7 +4,7 @@ import { Card } from "../../components/Card";
 import { Button, Select } from "../../components/ui";
 import { useAcceso } from "../../auth/acceso";
 import { ContableError, contableApi, reclasifApi, type DiaReclasif, type EstadoReclasif, type LoteImportado } from "../../lib/contableApi";
-import { ErrorCaja, TD, TD_NUM, TH, Tabla, num, pesos2 } from "./comunes";
+import { AvisoDemoSimulado, ErrorCaja, TD, TD_NUM, TH, Tabla, num, pesos2 } from "./comunes";
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const mensajeDe = (e: unknown, defecto: string) => (e instanceof Error ? e.message : defecto);
@@ -225,6 +225,7 @@ export function ReclasificarFacturas() {
 
   return (
     <div className="space-y-4">
+      <AvisoDemoSimulado />
       <Card title="Reclasificar facturas de venta sincronizadas">
         <p className="mb-3 text-xs text-[var(--text-secondary)]">
           Alegra asienta cada factura de venta con cuentas genéricas. Por cada factura sincronizada de la hoja se publica UN comprobante que revierte ese asiento automático y pone el del libro por factura.

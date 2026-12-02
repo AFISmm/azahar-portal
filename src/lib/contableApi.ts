@@ -3,6 +3,7 @@
 // y permiso del módulo 'contable'.
 
 import { IS_DEMO_MODE } from "./backendMode";
+import { alegraDemo, filasDeLoteDemo, importacionesDemo, notasDemo, reclasifDemo } from "./contableDemoEnvio";
 import { CONTABLE_DEMO } from "./contableDemo";
 
 export interface MesConciliacion {
@@ -408,24 +409,23 @@ export interface DestinoEnvio {
   cuenta: string; // id de la cuenta bancaria en Alegra
 }
 
-const soloEditores = () => Promise.reject(new ContableError(0, "El envío a Alegra necesita el backend activo (no está disponible en modo demo)."));
 
 export const alegraApi = {
-  cuentasBancarias: () => (IS_DEMO_MODE ? soloEditores() : llamar<{ cuentas: CuentaBancariaAlegra[] }>("alegra-cuentas-bancarias").then((d) => d.cuentas)),
+  cuentasBancarias: () => (IS_DEMO_MODE ? alegraDemo.cuentasBancarias() : llamar<{ cuentas: CuentaBancariaAlegra[] }>("alegra-cuentas-bancarias").then((d) => d.cuentas)),
   plan: (d: DestinoEnvio, agrupar: boolean) =>
-    IS_DEMO_MODE ? soloEditores() : llamar<PlanEnvio>("alegra-plan", { fuente: d.fuente, mes: d.mes, cuenta: d.cuenta, agrupar: agrupar ? "1" : "0" }),
-  estado: (fuente?: string) => (IS_DEMO_MODE ? Promise.resolve([] as MesEnviado[]) : llamar<{ meses: MesEnviado[] }>("alegra-estado", fuente ? { fuente } : {}).then((d) => d.meses)),
+    IS_DEMO_MODE ? alegraDemo.plan(d, agrupar) : llamar<PlanEnvio>("alegra-plan", { fuente: d.fuente, mes: d.mes, cuenta: d.cuenta, agrupar: agrupar ? "1" : "0" }),
+  estado: (fuente?: string) => (IS_DEMO_MODE ? alegraDemo.estado() : llamar<{ meses: MesEnviado[] }>("alegra-estado", fuente ? { fuente } : {}).then((d) => d.meses)),
   borradorEstado: (fuente: string, mes: string) =>
-    IS_DEMO_MODE ? soloEditores() : llamar<{ conciliacionId: string; estadoAlegra: string | null; fecha: string | null }>("alegra-borrador-estado", { fuente, mes }),
+    IS_DEMO_MODE ? alegraDemo.borradorEstado(fuente, mes) : llamar<{ conciliacionId: string; estadoAlegra: string | null; fecha: string | null }>("alegra-borrador-estado", { fuente, mes }),
   crearPagos: (d: DestinoEnvio, agrupar: boolean, max = 3) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<ResultadoLote>("alegra-crear-pagos", { ...d, agrupar, max, confirmo: true }),
+    IS_DEMO_MODE ? alegraDemo.crearPagos(d, agrupar, max) : enviar<ResultadoLote>("alegra-crear-pagos", { ...d, agrupar, max, confirmo: true }),
   ajusteRedondeo: (d: DestinoEnvio) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ ajuste: { tipo: "in" | "out"; monto: number; pagoId: string } | null; saldoInicialEnAlegra: number }>("alegra-ajuste-redondeo", { ...d, confirmo: true }),
+    IS_DEMO_MODE ? alegraDemo.ajusteRedondeo(d) : enviar<{ ajuste: { tipo: "in" | "out"; monto: number; pagoId: string } | null; saldoInicialEnAlegra: number }>("alegra-ajuste-redondeo", { ...d, confirmo: true }),
   crearBorrador: (d: DestinoEnvio, saldoBancario: number, reemplazar: boolean) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ conciliacionId: string; pagos: number }>("alegra-borrador", { ...d, saldoBancario, reemplazar, confirmo: true }),
+    IS_DEMO_MODE ? alegraDemo.crearBorrador(d, saldoBancario) : enviar<{ conciliacionId: string; pagos: number }>("alegra-borrador", { ...d, saldoBancario, reemplazar, confirmo: true }),
   anularPagos: (fuente: string, mes: string) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("alegra-anular-pagos", { fuente, mes, confirmo: true }),
-  marcarCierre: (fuente: string, mes: string, cerrado: boolean) => (IS_DEMO_MODE ? soloEditores() : enviar<object>("alegra-marcar-cierre", { fuente, mes, cerrado })),
+    IS_DEMO_MODE ? alegraDemo.anularPagos(fuente, mes) : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("alegra-anular-pagos", { fuente, mes, confirmo: true }),
+  marcarCierre: (fuente: string, mes: string, cerrado: boolean) => (IS_DEMO_MODE ? alegraDemo.marcarCierre(fuente, mes, cerrado) : enviar<object>("alegra-marcar-cierre", { fuente, mes, cerrado })),
 };
 
 // ----------------------------------------------------------------------------
@@ -474,12 +474,12 @@ export interface ParametrosNota {
 }
 
 export const notasApi = {
-  plan: (lote: string, lineas: number) => (IS_DEMO_MODE ? soloEditores() : llamar<PlanNota>("notas-plan", { lote, lineas: String(lineas) })),
-  contactosEstado: () => (IS_DEMO_MODE ? Promise.resolve({ sincronizados: 0, ultima: null as string | null }) : llamar<{ sincronizados: number; ultima: string | null }>("alegra-contactos-estado")),
+  plan: (lote: string, lineas: number) => (IS_DEMO_MODE ? notasDemo.plan(lote, lineas) : llamar<PlanNota>("notas-plan", { lote, lineas: String(lineas) })),
+  contactosEstado: () => (IS_DEMO_MODE ? notasDemo.contactosEstado() : llamar<{ sincronizados: number; ultima: string | null }>("alegra-contactos-estado")),
   sincronizarContactos: (inicio: number) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ siguiente: number; leidos: number; fin: boolean; sincronizados: number }>("alegra-contactos-sincronizar", { inicio }),
-  publicar: (p: ParametrosNota) => (IS_DEMO_MODE ? soloEditores() : enviar<ResultadoNota>("notas-publicar", { ...p, confirmo: true })),
-  anular: (lote: string) => (IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("notas-anular", { lote, confirmo: true })),
+    IS_DEMO_MODE ? notasDemo.sincronizarContactos(inicio) : enviar<{ siguiente: number; leidos: number; fin: boolean; sincronizados: number }>("alegra-contactos-sincronizar", { inicio }),
+  publicar: (p: ParametrosNota) => (IS_DEMO_MODE ? notasDemo.publicar(p) : enviar<ResultadoNota>("notas-publicar", { ...p, confirmo: true })),
+  anular: (lote: string) => (IS_DEMO_MODE ? notasDemo.anular(lote) : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("notas-anular", { lote, confirmo: true })),
 };
 
 // ----------------------------------------------------------------------------
@@ -507,24 +507,24 @@ export interface EstadoReclasif {
 }
 
 export const reclasifApi = {
-  dias: (lote: string) => (IS_DEMO_MODE ? soloEditores() : llamar<{ corte: string; dias: DiaReclasif[] }>("reclasif-dias", { lote })),
-  estado: (lote: string, dia: string) => (IS_DEMO_MODE ? soloEditores() : llamar<EstadoReclasif>("reclasif-estado", { lote, dia })),
+  dias: (lote: string) => (IS_DEMO_MODE ? reclasifDemo.dias(lote) : llamar<{ corte: string; dias: DiaReclasif[] }>("reclasif-dias", { lote })),
+  estado: (lote: string, dia: string) => (IS_DEMO_MODE ? reclasifDemo.estado(lote, dia) : llamar<EstadoReclasif>("reclasif-estado", { lote, dia })),
   preparar: (lote: string, dia: string, reintentar = false) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ preparadas: number; total: number; fin: boolean }>("reclasif-preparar", { lote, dia, reintentar, max: 6 }),
+    IS_DEMO_MODE ? reclasifDemo.preparar(lote, dia, reintentar) : enviar<{ preparadas: number; total: number; fin: boolean }>("reclasif-preparar", { lote, dia, reintentar, max: 6 }),
   publicar: (lote: string, dia: string) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ completo: boolean; creadas: number; total: number; enCurso?: number; errores: { clave: string; mensaje: string }[]; espera?: boolean }>("reclasif-publicar", { lote, dia, confirmo: true }),
+    IS_DEMO_MODE ? reclasifDemo.publicar(lote, dia) : enviar<{ completo: boolean; creadas: number; total: number; enCurso?: number; errores: { clave: string; mensaje: string }[]; espera?: boolean }>("reclasif-publicar", { lote, dia, confirmo: true }),
   verificar: (lote: string, dia: string) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ verificados: number; pendientes: number; malos: { doc: string; mensaje: string }[] }>("reclasif-verificar", { lote, dia }),
+    IS_DEMO_MODE ? reclasifDemo.verificar(lote, dia) : enviar<{ verificados: number; pendientes: number; malos: { doc: string; mensaje: string }[] }>("reclasif-verificar", { lote, dia }),
   anular: (lote: string, dia: string) =>
-    IS_DEMO_MODE ? soloEditores() : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("reclasif-anular", { lote, dia, confirmo: true }),
+    IS_DEMO_MODE ? reclasifDemo.anular(lote, dia) : enviar<{ anulados: number; quedan: number; errores: { clave: string; mensaje: string }[] }>("reclasif-anular", { lote, dia, confirmo: true }),
 };
 
 export const contableApi = {
   ...contableApiBase,
   importaciones: (destino?: Destino) =>
-    IS_DEMO_MODE ? Promise.resolve([] as LoteImportado[]) : llamar<{ importaciones: LoteImportado[] }>("contable-importaciones", destino ? { destino } : {}).then((d) => d.importaciones),
+    IS_DEMO_MODE ? Promise.resolve(importacionesDemo(destino)) : llamar<{ importaciones: LoteImportado[] }>("contable-importaciones", destino ? { destino } : {}).then((d) => d.importaciones),
   importacion: (id: string, pagina: number, q: string, desde = "", hasta = "") =>
-    IS_DEMO_MODE ? requiereBackend() : llamar<FilasLote>("contable-importacion", { id, pagina: String(pagina), q, desde, hasta }),
+    IS_DEMO_MODE ? Promise.resolve(filasDeLoteDemo(id, pagina, q, desde, hasta)) : llamar<FilasLote>("contable-importacion", { id, pagina: String(pagina), q, desde, hasta }),
   buscarTerceros: (q: string) =>
     IS_DEMO_MODE ? Promise.resolve([{ nit: "900000001", nombre: "TERCERO DE EJEMPLO" }] as TerceroBusqueda[]) : llamar<{ terceros: TerceroBusqueda[] }>("contable-buscar-terceros", { q }).then((d) => d.terceros),
   buscarCuentas: (q: string) =>

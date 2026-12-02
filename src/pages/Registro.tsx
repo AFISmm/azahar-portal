@@ -162,7 +162,7 @@ export default function Registro() {
           </div>
 
           <p className="rounded-lg bg-accent-300/20 px-3 py-2 text-xs text-brand-800">
-            Tu cuenta nace sin acceso a módulos: un administrador te asignará los que te correspondan. Las cuentas @mercurymethods.com las crea un administrador.
+            Tu cuenta nace sin acceso a módulos: un administrador te asignará los que te correspondan. Las cuentas @mercurymethods.com y @metisnexa.com las crea un administrador.
           </p>
 
           {error && <p className="rounded-lg bg-status-rechazada-bg px-3 py-2 text-sm text-status-rechazada">{error}</p>}

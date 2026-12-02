@@ -273,7 +273,7 @@ export default function AdminUsuarios() {
                   const cambiado = pendientes.includes(emp.id);
                   const rol = rolDe(permisos, !!emp.accesoTotal);
                   const motivoBloqueo = emp.accesoTotal
-                    ? "Cuenta @mercurymethods.com: acceso total fijo a todos los módulos"
+                    ? "Cuenta @mercurymethods.com o @metisnexa.com: acceso total fijo a todos los módulos"
                     : esMiCuenta
                       ? "No puedes cambiar tus propios permisos: pídeselo a otro administrador"
                       : undefined;

@@ -5,8 +5,7 @@ import { Button, Field, Input, Select } from "../../components/ui";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, ExitoCaja, Hint, LISTA, RequiereAntes, SUBTITULO_FORM, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 const SECCION = "pt-2 text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]";
 
@@ -26,6 +25,7 @@ export default function TrazLoteVerde() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Etapa 2 — Beneficiado y trilla/exportación" description="Capturado por el beneficiadero y por trilla/exportación." />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

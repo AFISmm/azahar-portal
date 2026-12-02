@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { PageHeader } from "../../components/PageHeader";
 import { Card } from "../../components/Card";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
-import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz } from "./comunes";
+import { AccesoDenegado, Cargando, ErrorCaja, LISTA, useCarga, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazInicio() {
   const { tieneAcceso } = usePermisosTraz();
@@ -18,6 +18,7 @@ export default function TrazInicio() {
         title="Trazabilidad del café"
         description="Registra cada etapa de la cadena y genera el QR que va en la bolsa. El consumidor llega a la ficha pública del lote."
       />
+      <AvisoDemoTraz />
       {cargando && <Cargando />}
       {error && <ErrorCaja mensaje={error} />}
       {c && datos && (

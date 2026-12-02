@@ -5,8 +5,7 @@ import { Button, Field, Input, Select } from "../../components/ui";
 import { fmtFecha, trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, ExitoCaja, Hint, LISTA, RequiereAntes, SUBTITULO_FORM, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazCertificacion() {
   const { ver, editar } = usePermisosTraz();
@@ -26,6 +25,7 @@ export default function TrazCertificacion() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Certificaciones" description="Certificación vigente de una finca, con enlace verificable y evidencia opcional." />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

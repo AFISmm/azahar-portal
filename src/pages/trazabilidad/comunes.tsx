@@ -1,3 +1,4 @@
+import { IS_DEMO_MODE } from "../../lib/backendMode";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -115,4 +116,15 @@ export function useEnvio() {
   }
 
   return { enviando, error, exito, enviar };
+}
+
+/** Aviso del modo demo: datos de ejemplo; lo que registres no se guarda (solo se ve sin backend). */
+export function AvisoDemoTraz() {
+  if (!IS_DEMO_MODE) return null;
+  return (
+    <p className="mb-4 rounded-lg bg-accent-300/30 px-3 py-2 text-xs font-semibold text-brand-800">
+      <span className="mr-1.5 inline-flex items-center rounded bg-accent-500 px-1.5 py-px align-middle text-[9px] font-bold leading-none tracking-wider text-brand-900">DEMO</span>
+      Datos de EJEMPLO: puedes registrar fincas, lotes, catas y empaques para probar la cadena, pero no se guarda nada. Se reinicia al recargar la página.
+    </p>
+  );
 }

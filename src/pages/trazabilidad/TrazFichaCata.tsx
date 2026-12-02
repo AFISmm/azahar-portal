@@ -5,8 +5,7 @@ import { Button, Field, Input, Select, Textarea } from "../../components/ui";
 import { trazabilidadApi } from "../../lib/trazabilidadApi";
 import {
   AccesoDenegado, Cargando, ErrorCaja, ExitoCaja, LISTA, RequiereAntes, SUBTITULO_FORM, TITULO_FORM, VACIO,
-  leerFormulario, useCarga, useEnvio, usePermisosTraz,
-} from "./comunes";
+  leerFormulario, useCarga, useEnvio, usePermisosTraz, AvisoDemoTraz } from "./comunes";
 
 export default function TrazFichaCata() {
   const { ver, editar } = usePermisosTraz();
@@ -24,6 +23,7 @@ export default function TrazFichaCata() {
   return (
     <div className="azahar-fade-in">
       <PageHeader breadcrumb="Trazabilidad" title="Ficha de cata" description="Notas sensoriales de un lote verde, normalmente antes de decidir en qué blend de tueste entra." />
+      <AvisoDemoTraz />
       <div className="grid gap-6 lg:grid-cols-2">
         {editar && (
         <Card>

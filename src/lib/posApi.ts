@@ -1,3 +1,6 @@
+import { IS_DEMO_MODE } from "./backendMode";
+import { posDemo } from "./posDemo";
+
 // Cliente HTTP del POS (ver api/_lib/pos.ts, enrutado por api/trazabilidad.ts). Dinero en pesos COP enteros.
 
 export interface ModificadorPos {
@@ -125,7 +128,7 @@ async function llamar<T>(r: string, params: Record<string, string> = {}, cuerpo?
 
 const pedidoDe = (d: { pedido: PedidoPos }) => d.pedido;
 
-export const posApi = {
+const posApiReal = {
   catalogo: () => llamar<CatalogoPos>("pos-catalogo"),
   pedidos: (scope: "abiertos" | "cocina" | "historial") => llamar<{ pedidos: PedidoPos[] }>("pos-pedidos", { scope }).then((d) => d.pedidos),
   crearPedido: (nombreCliente?: string) => llamar<{ pedido: PedidoPos }>("pos-pedido-crear", {}, { nombreCliente }).then(pedidoDe),
@@ -143,6 +146,9 @@ export const posApi = {
   cancelar: (pedidoId: string, motivo: string) => llamar<{ pedido: PedidoPos }>("pos-cancelar", {}, { pedidoId, motivo }).then(pedidoDe),
   productoDisponible: (productoId: string, disponible: boolean) => llamar<unknown>("pos-producto-disponible", {}, { productoId, disponible }),
 };
+
+/** En modo demo (sin backend) responde con datos de ejemplo en memoria (src/lib/posDemo.ts). */
+export const posApi: typeof posApiReal = IS_DEMO_MODE ? posDemo : posApiReal;
 
 export const ETIQUETA_ESTADO_PEDIDO: Record<EstadoPedidoPos, string> = {
   abierto: "Abierto",

@@ -7,7 +7,7 @@ import { Button, Field, Input, Select } from "../../components/ui";
 import { formatCOP } from "../../lib/format";
 import { posApi, type CatalogoPos, type PedidoPos, type ProductoPos } from "../../lib/posApi";
 import { ErrorCaja } from "../trazabilidad/comunes";
-import { SinAccesoPos, usePermisosPos } from "./comunes";
+import { AvisoDemoPos, SinAccesoPos, usePermisosPos } from "./comunes";
 
 // ---------------------------------------------------------------------------
 // Modificadores de un producto (leche, shot extra, tamaño…)
@@ -297,6 +297,7 @@ export default function PosVenta() {
         </Button>
       </PageHeader>
 
+      <AvisoDemoPos />
       {error && <div className="mb-4"><ErrorCaja mensaje={error} /></div>}
       {aviso && <p className="mb-4 rounded-lg bg-status-aprobada-bg px-3 py-2 text-sm font-semibold text-status-aprobada">{aviso}</p>}
 

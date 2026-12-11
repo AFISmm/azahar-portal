@@ -1,4 +1,5 @@
 import type { DataSource } from "./dataSource";
+import { tieneAccesoTotal } from "./accesoTotal";
 import type {
   ArchivoSubido,
   CertificadoFinca,
@@ -48,18 +49,57 @@ function delay<T>(valor: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(valor), 120));
 }
 
+const PREFIJO_DEMO_CORPORATIVO = "demo-corp:";
+const TODOS_EDITAR: Empleado["permisosModulos"] = {
+  estrategica: "editar", comercial: "editar", operativa: "editar", informacion: "editar", pos: "editar", trazabilidad: "editar", contable: "editar", rrhh: "editar", usuarios: "editar",
+};
+
+/**
+ * Modo demo: un correo de un dominio de acceso total (@mercurymethods.com, @metisnexa.com) entra siempre, aunque no esté entre los
+ * empleados de ejemplo, como desarrollador con TODOS los módulos. El id lleva el correo, así la sesión sobrevive a recargar la página.
+ */
+function empleadoCorporativoDemo(correo: string): Empleado {
+  const c = correo.trim().toLowerCase();
+  const nombre = c.split("@")[0].split(/[._-]+/).filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ") || "Cuenta corporativa";
+  return {
+    id: `${PREFIJO_DEMO_CORPORATIVO}${c}`,
+    nombre,
+    correo: c,
+    cargo: "DESARROLLADOR",
+    departamento: "Tecnología y Desarrollo",
+    tipoContrato: "Prestación de servicios",
+    fechaIngreso: "2026-01-01",
+    diasVacacionesDisponibles: 0,
+    salario: null,
+    rol: "admin",
+    estado: "activo",
+    avatarUrl: null,
+    telefono: null,
+    fechaNacimiento: null,
+    numeroIdentificacion: null,
+    username: c.split("@")[0],
+    tipoCuenta: "desarrollador",
+    debeCambiarPassword: false,
+    accesoTotal: true,
+    permisosModulos: { ...TODOS_EDITAR },
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
 export const mockDataSource: DataSource = {
   async listEmpleados() {
     return delay([...empleados]);
   },
 
   async getEmpleado(id) {
-    return delay(empleados.find((e) => e.id === id) ?? null);
+    const corporativo = id.startsWith(PREFIJO_DEMO_CORPORATIVO) && tieneAccesoTotal(id.slice(PREFIJO_DEMO_CORPORATIVO.length)) ? empleadoCorporativoDemo(id.slice(PREFIJO_DEMO_CORPORATIVO.length)) : null;
+    return delay(empleados.find((e) => e.id === id) ?? corporativo);
   },
 
   async getEmpleadoByCorreo(correo) {
     const normalizado = correo.trim().toLowerCase();
-    return delay(empleados.find((e) => e.correo.toLowerCase() === normalizado) ?? null);
+    const corporativo = tieneAccesoTotal(normalizado) ? empleadoCorporativoDemo(normalizado) : null;
+    return delay(empleados.find((e) => e.correo.toLowerCase() === normalizado) ?? corporativo);
   },
 
   async createEmpleado(input: NuevoEmpleadoInput) {

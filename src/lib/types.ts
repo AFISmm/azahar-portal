@@ -50,9 +50,9 @@ export interface Empleado {
   /** true cuando la contraseña la eligió un admin: fuerza cambiarla en el primer ingreso antes de usar el resto del portal. */
   debeCambiarPassword: boolean;
   /** Etapas de trazabilidad habilitadas para la cuenta; vacío = sin acceso al módulo. Las asigna un admin en Admin > Usuarios. */
-  /** true = correo del dominio corporativo (@mercurymethods.com): acceso total fijo, no editable. */
+  /** true = correo de un dominio corporativo (@mercurymethods.com o @metisnexa.com): acceso total fijo, no editable. */
   accesoTotal?: boolean;
-  /** Nivel por módulo (ver / editar). Las cuentas @mercurymethods.com lo tienen todo en 'editar'. */
+  /** Nivel por módulo (ver / editar). Las cuentas @mercurymethods.com y @metisnexa.com lo tienen todo en 'editar'. */
   permisosModulos: PermisosModulos;
   /** Por qué se desactivó la cuenta (solo si está inactiva). */
   motivoDesactivacion?: string | null;

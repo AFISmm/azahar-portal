@@ -84,7 +84,7 @@ de permisos (primero las de acceso total). Cada fila tiene un rol (Administrador
 o Empleado; elegir uno marca sus casillas) y casillas "Ver" y "Editar" por módulo (Negocio, RRHH, Usuarios, Trazabilidad y
 Sistema POS); "Editar" incluye "Ver". Los cambios NO se aplican solos: hay que pulsar "Guardar" junto al nombre de la persona (o
 "Guardar todos"), y "Descartar" los deshace. Además permite activar o desactivar la cuenta y eliminarla. Nadie puede cambiarse sus
-propios permisos, y las cuentas @mercurymethods.com tienen acceso total fijo.
+propios permisos, y las cuentas @mercurymethods.com y @metisnexa.com tienen acceso total fijo.
 
 ## Gestión del negocio (grupo del sidebar; cada pantalla tiene su propio permiso)
 - Gestión Estratégica: objetivos/OKRs de la empresa, KPIs de alto nivel.
@@ -111,7 +111,7 @@ cobrado requieren además poder editar algún módulo de administración (Gesti�
 
 ## Registro (/registro)
 Cualquier persona puede crear una cuenta de empleado (cargo, departamento, tipo de contrato, fecha de ingreso). La cuenta nace
-SIN acceso a módulos: un administrador se los asigna después en Gestión de usuarios. Las cuentas @mercurymethods.com no se
+SIN acceso a módulos: un administrador se los asigna después en Gestión de usuarios. Las cuentas @mercurymethods.com y @metisnexa.com no se
 registran solas: las crea un administrador.
 
 ## Voz y personalización del asistente
